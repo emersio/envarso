@@ -33,6 +33,15 @@ jobs:
       - name: Check IPC contract
         run: tools/check-contract.sh
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - run: npm ci
+
+      - name: Run UI tests
+        run: npm test
+
   test-windows:
     runs-on: windows-latest
     timeout-minutes: 45
