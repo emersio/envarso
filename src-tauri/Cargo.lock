@@ -1211,7 +1211,6 @@ dependencies = [
  "arboard",
  "ashpd",
  "chrono",
- "glib",
  "gtk",
  "semver",
  "serde",

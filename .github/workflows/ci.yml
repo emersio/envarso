@@ -1,18 +1,3 @@
-# Checks every pull request before review: formatting, the Rust test suite,
-# and the IPC contract between the webview and the Rust core.
-#
-# `check` runs on ubuntu-22.04 with the README's Linux prerequisites, the same
-# setup as release.yml's `build-linux`, so a release reruns exactly what pull
-# requests passed. It uses the runner's preinstalled stable Rust, which
-# includes rustfmt, the same as release.yml. The Flatpak itself builds in the
-# GNOME runtime instead (flatpak.yml).
-#
-# `test-windows` runs the same test suite on Windows with the runner's
-# preinstalled MSVC Rust, as release.yml does, so Windows-only code
-# (#[cfg(windows)]: the clipboard history exclusion, the Store package check,
-# the title bar) compiles and is tested on every pull request, not only when a
-# release is built.
-
 name: ci
 
 on:
@@ -20,6 +5,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   check:

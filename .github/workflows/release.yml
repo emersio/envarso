@@ -1,35 +1,3 @@
-# Builds the release artifacts and publishes them to a GitHub Release: the
-# portable Windows exe, the portable Linux AppImage and the Flatpak bundle.
-# The MSIX for the Microsoft Store is built alongside. The exe and the
-# AppImage carry the version in their names
-# (Envarso_x.y.z_x64.exe, Envarso_x.y.z_amd64.AppImage); either keeps its
-# library in the Envarso Data folder beside it, so a newer file saved into
-# the same folder picks the library up.
-#
-# Triggers on version tags (v0.1.0, v1.2.3, ...): push the tag and the release
-# appears with the exe, the AppImage and the bundle attached. A manual run
-# (workflow_dispatch) builds the same artifacts and attaches them to the run
-# for inspection without creating a release.
-#
-# `version` refuses a tag that doesn't match package.json, and any version
-# without a <release> entry in the Flatpak metainfo: AppStream lists each
-# release with its date, and software centers show them.
-#
-# The Windows build uses the runner's preinstalled MSVC Rust and Visual
-# Studio, as ci.yml does. On MSVC the WebView2 loader is linked into the exe,
-# so no DLL ships beside it.
-#
-# `build-linux` runs the engine tests, and the glib iterator test with release
-# optimisations, on the same setup as ci.yml, then builds the AppImage. It runs
-# on ubuntu-22.04 on purpose: the AppImage inherits the build host's glibc, so
-# it runs on Ubuntu 22.04+, Debian 12+ and peers. When GitHub retires that
-# image, move to the next one and accept the newer floor. `build-flatpak` is
-# flatpak.yml, which builds the bundle in Flathub's CI image and lints it.
-#
-# After publishing, `publish` redeploys the website and starts
-# publish.yml in terminalis/terminalis.github.io, which adds the new bundle to
-# the signed Flatpak repository that Flatpak installs update from.
-
 name: release
 
 on:
@@ -38,22 +6,26 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  # package.json is the one place the app version lives; Tauri reads it
-  # through tauri.conf.json's "version": "../package.json".
   version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
       version: ${{ steps.read.outputs.version }}
+      flatpak-run: ${{ steps.bundle.outputs.run }}
     steps:
       - uses: actions/checkout@v7
 
       - name: Read the app version from package.json
         id: read
-        run: echo "version=$(node -p 'require("./package.json").version')" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(sed -n 's/^  "version": *"\([^"]*\)".*/\1/p' package.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Fail if tag does not match the app version
         if: github.ref_type == 'tag'
@@ -65,14 +37,28 @@ jobs:
             exit 1
           fi
 
-      - name: Fail if the Flatpak metainfo has no entry for this version
+      - name: Find the release PR's Flatpak run for this tree
+        id: bundle
+        if: github.ref_type == 'tag'
         env:
-          VERSION: ${{ steps.read.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT: envarso-flatpak-x86_64
         run: |
-          if ! grep -qF "<release version=\"$VERSION\"" flatpak/com.envarso.envarso.metainfo.xml; then
-            echo "flatpak/com.envarso.envarso.metainfo.xml has no <release version=\"$VERSION\"> entry" >&2
+          tree=$(git rev-parse HEAD^{tree})
+          run=""
+          for row in $(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$ARTIFACT&per_page=100" \
+              --jq '.artifacts[] | select(.expired | not) | select(.workflow_run.head_repository_id == .workflow_run.repository_id) | "\(.workflow_run.id),\(.workflow_run.head_sha)"'); do
+            id=${row%,*}; sha=${row#*,}
+            meta=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id" --jq '[.path, .event, .conclusion] | join(" ")')
+            [ "$meta" = ".github/workflows/flatpak.yml pull_request success" ] || continue
+            [ "$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$sha" --jq .tree.sha)" = "$tree" ] || continue
+            run=$id; break
+          done
+          if [ -z "$run" ]; then
+            echo "no successful flatpak.yml pull_request run built tree $tree" >&2
             exit 1
           fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
   build-windows:
     runs-on: windows-latest
@@ -83,9 +69,6 @@ jobs:
 
       - name: Install tauri CLI
         run: npm ci
-
-      - name: Run engine tests
-        run: cargo test --manifest-path src-tauri/Cargo.toml
 
       - name: Build the exe
         run: npm run build
@@ -108,7 +91,6 @@ jobs:
           name: envarso-windows-x64
           path: Envarso_*_x64.exe
 
-      # Not zipped: the artifact is the .msix itself, named after the file.
       - name: Attach MSIX to the run
         uses: actions/upload-artifact@v7
         with:
@@ -116,6 +98,7 @@ jobs:
           archive: false
 
   build-linux:
+    # The AppImage inherits the build host's glibc, so ubuntu-22.04 sets its floor; when GitHub retires that image, move to the next and accept the newer floor.
     runs-on: ubuntu-22.04
     needs: version
     timeout-minutes: 60
@@ -124,8 +107,6 @@ jobs:
 
       - name: Install system packages
         run: |
-          # The Tauri v2 Linux prerequisites: WebKitGTK for the webview, the
-          # toolchain for native deps, libssl-dev for native-tls (update.rs).
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev build-essential curl wget file \
@@ -133,12 +114,6 @@ jobs:
 
       - name: Install tauri CLI
         run: npm ci
-
-      - name: Run engine tests
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
-
-      - name: Test glib's string-array iterator with release optimizations
-        run: cargo test --locked --manifest-path src-tauri/Cargo.toml --release --test glib_variant_str_iter
 
       - name: Build the AppImage
         run: npm run build
@@ -149,14 +124,9 @@ jobs:
           name: envarso-linux-x64
           path: src-tauri/target/release/bundle/appimage/*.AppImage
 
-  build-flatpak:
-    needs: version
-    uses: ./.github/workflows/flatpak.yml
-
   publish:
     runs-on: ubuntu-latest
-    needs: [version, build-windows, build-linux, build-flatpak]
-    # actions: write lets the website step start pages.yml.
+    needs: [version, build-windows, build-linux]
     permissions:
       contents: write
       actions: write
@@ -165,12 +135,16 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # An upload keeps only the folders after its path's first wildcard, so
-      # the exe, the AppImage and the bundle all sit at the top of dist/.
       - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
+
+      - name: Download the release PR's Flatpak bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ needs.version.outputs.flatpak-run }}
+        run: gh run download "$RUN" -n envarso-flatpak-x86_64 -D dist
 
       - name: Publish release
         env:
@@ -183,17 +157,13 @@ jobs:
             dist/*_x86_64.flatpak \
             --verify-tag --generate-notes --title "Envarso $VERSION"
 
-      # The site's download buttons name the newest release's files. A
-      # release created with GITHUB_TOKEN triggers no other workflow, but
-      # workflow_dispatch is exempt, so start the site deploy directly.
+      # A release created with GITHUB_TOKEN triggers no other workflow, so the site deploy is started directly.
       - name: Redeploy the website for the new version
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run pages.yml --repo "$GITHUB_REPOSITORY" --ref main
 
-      # The Flatpak repository (terminalis/terminalis.github.io) imports each
-      # release's bundle. GITHUB_TOKEN can't start workflows in another repo, so
-      # this uses a separate token.
+      # GITHUB_TOKEN can't start workflows in another repository, so this uses a separate token.
       - name: Add the bundle to the Flatpak repository
         env:
           GH_TOKEN: ${{ secrets.FLATPAK_REPO_TOKEN }}
