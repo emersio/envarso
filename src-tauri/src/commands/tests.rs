@@ -779,14 +779,12 @@ fn a_new_env_local_is_the_reserialized_snapshot() {
 #[test]
 fn a_replace_overwrites_the_target_with_the_chosen_snapshot() {
     let env = Env::new("cmd-write-replace");
-    let snap = env.capture("app", WRITE);
     fs::write(env.path(".env.local"), "LOCAL_ONLY=x\n").unwrap();
     let v2 = env.capture("app", "ONLY=now\n");
     let t = target(&env, ".env.local");
     assert_eq!(t["exists"], true);
     write(&env, &v2, &token(&t), false).unwrap();
     assert_eq!(read(&env, ".env.local"), "ONLY=now\n");
-    let _ = snap;
 }
 
 #[test]

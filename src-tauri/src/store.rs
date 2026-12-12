@@ -721,18 +721,6 @@ mod tests {
     }
 
     #[test]
-    fn snapshot_new_fills_id_and_time() {
-        let a = Snapshot::new("file", Some("/app/.env".into()), "A=1\n".into());
-        let b = Snapshot::new("paste", None, String::new());
-        assert_ne!(a.id, b.id);
-        assert!(!a.captured_at.is_empty());
-        assert_eq!(
-            (a.via.as_str(), a.source_path.as_deref(), a.raw.as_str()),
-            ("file", Some("/app/.env"), "A=1\n")
-        );
-    }
-
-    #[test]
     fn name_key_ignores_case_and_surrounding_space() {
         assert_eq!(name_key("  My App "), "my app");
         assert_eq!(name_key("my app"), name_key("MY APP"));

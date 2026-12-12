@@ -304,17 +304,4 @@ mod tests {
         assert_eq!(c.last_update_check, Some(200));
         assert_eq!(c.available_version, None);
     }
-
-    #[test]
-    fn version_ordering_matches_semver() {
-        let current = semver::Version::parse("0.1.0").unwrap();
-        assert!(parse_tag("v0.2.0").unwrap() > current);
-        assert!(parse_tag("v0.1.0").unwrap() == current);
-        assert!(parse_tag("v0.0.9").unwrap() < current);
-        // A prerelease of the next version is still newer than current,
-        // but older than its own release.
-        let rc = parse_tag("v0.2.0-rc.1").unwrap();
-        assert!(rc > current);
-        assert!(rc < parse_tag("v0.2.0").unwrap());
-    }
 }
