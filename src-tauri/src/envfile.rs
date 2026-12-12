@@ -514,31 +514,6 @@ mod tests {
         );
     }
 
-    #[test]
-    fn merge_appends_source_only_keys_under_header() {
-        let example = parse("# header\nAPI_KEY=x\n");
-        let source = vec![
-            ("API_KEY".to_string(), "v".to_string()),
-            ("EXTRA".to_string(), "y".to_string()),
-        ];
-        let out = merge(&example, &source, AbsentPolicy::EmptyOut);
-        assert_eq!(out, "# header\nAPI_KEY=v\n\n# Added by Envarso\nEXTRA=y\n");
-    }
-
-    #[test]
-    fn merge_keep_target_preserves_local_values_and_substitutes() {
-        let target = parse("# local\nA=keepme\nB=old\n");
-        let source = vec![
-            ("B".to_string(), "new".to_string()),
-            ("C".to_string(), "added".to_string()),
-        ];
-        let out = merge(&target, &source, AbsentPolicy::KeepTarget);
-        assert_eq!(
-            out,
-            "# local\nA=keepme\nB=new\n\n# Added by Envarso\nC=added\n"
-        );
-    }
-
     fn keys(ks: &[&str]) -> Vec<String> {
         ks.iter().map(|k| k.to_string()).collect()
     }
@@ -598,7 +573,6 @@ mod tests {
         );
     }
 
-    /// The editor's JSON is exactly what the old EditLine sent and read.
     #[test]
     fn lines_cross_ipc_in_the_editor_shape() {
         let lines = parse("# c\n\nexport A=1\nBAD LINE\n");

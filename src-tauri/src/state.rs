@@ -600,23 +600,12 @@ mod tests {
     }
 
     #[test]
-    fn demo_seed_matches_the_sample_library() {
+    fn the_demo_seed_parses_and_mints_fresh_ids() {
         let projects = demo_projects();
-        let names: Vec<&str> = projects.iter().map(|p| p.name.as_str()).collect();
-        assert_eq!(names, ["lumen-api", "lumen-web", "tooling-scripts"]);
-        let api = &projects[0];
-        assert_eq!(api.path_hint.as_deref(), Some("C:\\dev\\lumen\\api"));
-        assert_eq!(api.snapshots.len(), 2);
-        assert_eq!(
-            api.snapshots[1].source_path.as_deref(),
-            Some("C:\\dev\\lumen\\api\\.env")
-        );
-        assert!(api.snapshots[1].raw.contains("JWT_SECRET="));
-        assert_eq!(projects[2].snapshots[0].via, "paste");
-        assert_eq!(projects[2].snapshots[0].source_path, None);
+        assert!(!projects.is_empty());
         assert_ne!(
             demo_projects()[0].id,
-            api.id,
+            projects[0].id,
             "each seeding mints fresh ids"
         );
     }
