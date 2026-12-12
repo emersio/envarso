@@ -33,4 +33,23 @@ for attr in act input form; do
   done
   [ -z "$missing" ] && echo "ok   data-$attr keys all handled" || { echo "FAIL data-$attr unhandled:$missing"; fail=1; }
 done
+
+# 5. Every invoke() passes exactly the keys its command's parameters take, camelCased.
+rs_args=$(awk '
+  /#\[tauri::command/ { want = 1; next }
+  want && /fn [a-z_]+/ { sig = ""; grab = 1; want = 0 }
+  grab { sig = sig " " $0; if ($0 ~ /\)/) { grab = 0; print sig } }
+' $(git ls-files 'src-tauri/src/*.rs') \
+  | sed -E 's/.*fn ([a-z_]+)[^(]*\(([^)]*)\).*/\1 \2/' \
+  | while read -r cmd params; do
+      echo "$params" | grep -oE "[a-z_][a-z0-9_]*: *[A-Za-z]+" \
+        | grep -vE ": *(State|AppHandle|Window|WebviewWindow)$" \
+        | sed -E "s/:.*//; s/_([a-z])/\U\1/g; s/^/$cmd /"
+    done | sort -u)
+js_args=$(grep -rhoE "invoke\('[a-z_]+', \{[^}]*\}" ui/js \
+  | sed -E "s/invoke\('([a-z_]+)', \{([^}]*)\}/\1 \2/" \
+  | while read -r cmd keys; do
+      echo "$keys" | tr ',' '\n' | sed -E "s/:.*//; s/[[:space:]]//g" | grep . | sed "s/^/$cmd /"
+    done | sort -u)
+same "IPC arguments api.js == command parameters" "$js_args" "$rs_args"
 exit $fail
