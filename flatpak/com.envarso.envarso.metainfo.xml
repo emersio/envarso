@@ -80,6 +80,12 @@
   </supports>
 
   <releases>
+    <release version="2.2.3" date="2026-12-13">
+      <description>
+        <p>In the Windows exe and the AppImage, the update check works again: it now asks GitHub at Envarso's new home, emersio/envarso.</p>
+        <p>Settings says a Flatpak installed from the emersio repository updates through flatpak update.</p>
+      </description>
+    </release>
     <release version="2.2.2" date="2026-12-13">
       <description>
         <p>In the Windows exe and the AppImage, when the update check finds a newer version, Envarso opens envarso.com/releases/, which takes you to the latest release on GitHub.</p>
