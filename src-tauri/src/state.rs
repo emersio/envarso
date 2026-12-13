@@ -289,6 +289,34 @@ impl AppState {
     }
 }
 
+const EARLIER_STORE_IDENTIFIER: &str = "io.github.terminalis.Envarso";
+
+pub fn carry_over_earlier_store_install(app: &tauri::AppHandle) {
+    if channel::current() != Channel::MicrosoftStore {
+        return;
+    }
+    if let Ok(dir) = app.path().app_data_dir() {
+        if let Some(parent) = dir.parent() {
+            carry_over(&parent.join(EARLIER_STORE_IDENTIFIER), &dir);
+        }
+    }
+}
+
+fn carry_over(from: &Path, to: &Path) {
+    if to.join(STORE_FILE).exists() || !from.join(STORE_FILE).exists() {
+        return;
+    }
+    if fs::create_dir_all(to).is_err() {
+        return;
+    }
+    for name in [STORE_FILE, "envarso.store.bak", "config.json"] {
+        let target = to.join(name);
+        if !target.exists() {
+            let _ = fs::rename(from.join(name), target);
+        }
+    }
+}
+
 /// Where the store lives unless something overrides it:
 /// `Envarso Data/envarso.store` beside a downloaded build,
 /// `<app data dir>/envarso.store`, or `<data dir>/envarso.store` in the
@@ -410,6 +438,51 @@ pub fn maybe_seed_demo(session: &mut Session, store_path: &Path) {
 mod tests {
     use super::*;
     use crate::store::fixtures::{project, store_of, tmp_dir};
+
+    #[test]
+    fn carry_over_moves_the_earlier_store_its_backup_and_config() {
+        let root = tmp_dir("carry-over");
+        let (from, to) = (root.join("earlier"), root.join("current"));
+        fs::create_dir_all(&from).unwrap();
+        for name in [STORE_FILE, "envarso.store.bak", "config.json"] {
+            fs::write(from.join(name), name).unwrap();
+        }
+
+        carry_over(&from, &to);
+
+        for name in [STORE_FILE, "envarso.store.bak", "config.json"] {
+            assert_eq!(fs::read_to_string(to.join(name)).unwrap(), name);
+            assert!(!from.join(name).exists());
+        }
+    }
+
+    #[test]
+    fn carry_over_leaves_an_existing_store_alone() {
+        let root = tmp_dir("carry-over-existing");
+        let (from, to) = (root.join("earlier"), root.join("current"));
+        fs::create_dir_all(&from).unwrap();
+        fs::create_dir_all(&to).unwrap();
+        fs::write(from.join(STORE_FILE), "earlier").unwrap();
+        fs::write(to.join(STORE_FILE), "current").unwrap();
+
+        carry_over(&from, &to);
+
+        assert_eq!(fs::read_to_string(to.join(STORE_FILE)).unwrap(), "current");
+        assert_eq!(
+            fs::read_to_string(from.join(STORE_FILE)).unwrap(),
+            "earlier"
+        );
+    }
+
+    #[test]
+    fn carry_over_without_an_earlier_store_creates_nothing() {
+        let root = tmp_dir("carry-over-none");
+        let (from, to) = (root.join("earlier"), root.join("current"));
+
+        carry_over(&from, &to);
+
+        assert!(!to.exists());
+    }
 
     #[test]
     fn missing_or_corrupt_config_means_defaults() {
