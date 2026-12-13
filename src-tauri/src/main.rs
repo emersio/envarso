@@ -31,6 +31,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .manage(AppState::default())
         .setup(|app| {
+            state::carry_over_earlier_store_install(app.handle());
             let config_path = state::config_file_path(app.handle());
             let config = state::load_config(&config_path);
             let (store_path, env_override) = state::resolve_store_path(app.handle(), &config);
