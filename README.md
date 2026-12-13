@@ -39,7 +39,7 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
 
 ## Distribution
 
-- **Windows:** `Envarso_x.y.z_x64.exe` on [GitHub Releases](https://github.com/terminalis/envarso/releases/latest),
+- **Windows:** `Envarso_x.y.z_x64.exe` on [GitHub Releases](https://github.com/emersio/envarso/releases/latest),
   portable, with no installer.
 - **Linux AppImage:** `Envarso_x.y.z_amd64.AppImage` on GitHub Releases, portable. Make it executable
   (`chmod +x`) and run it.
@@ -47,9 +47,9 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
   file can be deleted.
 - **Microsoft Store:** [Envarso on the Microsoft Store](https://apps.microsoft.com/detail/9NXMD8FFGQV1), which keeps
   it updated.
-- **Flatpak:** `flatpak install --user https://terminalis.github.io/packages/flatpak/envarso.flatpakref`
+- **Flatpak:** `flatpak install --user https://emersio.github.io/packages/flatpak/envarso.flatpakref`
   installs from the signed repository in
-  [terminalis/terminalis.github.io](https://github.com/terminalis/terminalis.github.io), so `flatpak update` and
+  [emersio/emersio.github.io](https://github.com/emersio/emersio.github.io), so `flatpak update` and
   software centers pick up each release. `Envarso_x.y.z_x86_64.flatpak` on GitHub Releases
   installs the same app from a file, without updates.
 
