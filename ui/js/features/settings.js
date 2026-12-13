@@ -63,7 +63,7 @@ function aboutSection(st, m) {
   if (st.channel === 'flatpak') {
     return `
       ${aboutText(st, ', and no network calls.')}
-      <p class="hint">Installed as a Flatpak. This build has no network access. Installed from the terminalis repository, it updates through <span class="mono">flatpak update</span> or your software center. Installed from a <span class="mono">.flatpak</span> file, it doesn't update — the FAQ on envarso.com shows how to switch it, and your library stays.</p>`;
+      <p class="hint">Installed as a Flatpak. This build has no network access. Installed from the emersio repository, it updates through <span class="mono">flatpak update</span> or your software center. Installed from a <span class="mono">.flatpak</span> file, it doesn't update — the FAQ on envarso.com shows how to switch it, and your library stays.</p>`;
   }
   return `
       ${aboutText(st, ' — the only thing that ever leaves is an update check you trigger or opt into below: one request to GitHub for the latest release number.')}
