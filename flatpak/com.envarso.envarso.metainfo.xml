@@ -80,6 +80,11 @@
   </supports>
 
   <releases>
+    <release version="2.2.2" date="2026-12-13">
+      <description>
+        <p>In the Windows exe and the AppImage, when the update check finds a newer version, Envarso opens envarso.com/releases/, which takes you to the latest release on GitHub.</p>
+      </description>
+    </release>
     <release version="2.2.1" date="2026-12-12">
       <description>
         <p>The Flatpak's ID is now com.envarso.envarso.</p>
