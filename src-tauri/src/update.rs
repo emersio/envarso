@@ -23,7 +23,7 @@ use tauri_plugin_opener::OpenerExt;
 /// Opened in the browser when an update is found. A compile-time
 /// constant — nothing fetched ever becomes a link.
 const RELEASES_PAGE_URL: &str = "https://envarso.com/releases/";
-const LATEST_RELEASE_API: &str = "https://api.github.com/repos/terminalis/envarso/releases/latest";
+const LATEST_RELEASE_API: &str = "https://api.github.com/repos/emersio/envarso/releases/latest";
 const TIMEOUT: Duration = Duration::from_secs(8);
 /// The release JSON is ~10-30 KB; cap reads hard anyway.
 const MAX_BODY_BYTES: u64 = 256 * 1024;
@@ -254,7 +254,7 @@ mod tests {
     #[test]
     fn release_json_yields_the_tag() {
         let body = r#"{
-            "url": "https://api.github.com/repos/terminalis/envarso/releases/1",
+            "url": "https://api.github.com/repos/emersio/envarso/releases/1",
             "tag_name": "v0.2.0",
             "name": "Envarso 0.2.0",
             "body": "release notes are never parsed or shown"
