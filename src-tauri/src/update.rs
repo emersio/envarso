@@ -22,7 +22,7 @@ use tauri_plugin_opener::OpenerExt;
 
 /// Opened in the browser when an update is found. A compile-time
 /// constant — nothing fetched ever becomes a link.
-const RELEASES_PAGE_URL: &str = "https://github.com/terminalis/envarso/releases/latest";
+const RELEASES_PAGE_URL: &str = "https://envarso.com/releases/";
 const LATEST_RELEASE_API: &str = "https://api.github.com/repos/terminalis/envarso/releases/latest";
 const TIMEOUT: Duration = Duration::from_secs(8);
 /// The release JSON is ~10-30 KB; cap reads hard anyway.
