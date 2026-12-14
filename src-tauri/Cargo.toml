@@ -3,6 +3,7 @@ name = "envarso"
 description = "Envarso — a local-first library for your environment values."
 edition = "2021"
 rust-version = "1.77"
+publish = false
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

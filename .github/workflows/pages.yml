@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'website/**'
+      - THIRD_PARTY_NOTICES.txt
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -32,6 +33,8 @@ jobs:
         run: |
           tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           sed -i "s/{{version}}/${tag#v}/g" website/index.html
+      - name: Add the third-party notices
+        run: cp THIRD_PARTY_NOTICES.txt website/
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v5
         with:

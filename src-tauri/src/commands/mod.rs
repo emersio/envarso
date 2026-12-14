@@ -24,6 +24,7 @@ use crate::store::{self, Project, Store};
 use std::path::{Path, PathBuf};
 use tauri::{AppHandle, State, Wry};
 use tauri_plugin_dialog::{DialogExt, FileDialogBuilder, FilePath};
+use tauri_plugin_opener::OpenerExt;
 
 pub(crate) type R<T> = Result<T, String>;
 
@@ -124,4 +125,13 @@ fn latest_effective(project: &Project) -> Vec<(String, String)> {
 #[tauri::command]
 pub fn ui_log(level: String, message: String) {
     println!("[ui:{level}] {message}");
+}
+
+const NOTICES_URL: &str = "https://envarso.com/THIRD_PARTY_NOTICES.txt";
+
+#[tauri::command]
+pub fn open_notices(app: AppHandle) -> R<()> {
+    app.opener()
+        .open_url(NOTICES_URL, None::<&str>)
+        .map_err(|e| format!("could not open the third-party notices: {e}"))
 }
