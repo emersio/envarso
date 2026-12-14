@@ -42,8 +42,8 @@
   </provides>
 
   <url type="homepage">https://envarso.com</url>
-  <url type="bugtracker">https://github.com/terminalis/envarso/issues</url>
-  <url type="vcs-browser">https://github.com/terminalis/envarso</url>
+  <url type="bugtracker">https://github.com/emersio/envarso/issues</url>
+  <url type="vcs-browser">https://github.com/emersio/envarso</url>
 
   <screenshots>
     <screenshot type="default">
@@ -80,6 +80,12 @@
   </supports>
 
   <releases>
+    <release version="2.2.3" date="2026-12-13">
+      <description>
+        <p>In the Windows exe and the AppImage, the update check works again: it now asks GitHub at Envarso's new home, emersio/envarso.</p>
+        <p>Settings says a Flatpak installed from the emersio repository updates through flatpak update.</p>
+      </description>
+    </release>
     <release version="2.2.2" date="2026-12-13">
       <description>
         <p>In the Windows exe and the AppImage, when the update check finds a newer version, Envarso opens envarso.com/releases/, which takes you to the latest release on GitHub.</p>
@@ -126,7 +132,7 @@
           Flatpak installs from the terminalis repository now update through flatpak update and your
           software center. If you installed a .flatpak file, run flatpak uninstall --user
           io.github.terminalis.Envarsa, then flatpak install --user
-          https://terminalis.github.io/packages/flatpak/envarsa.flatpakref, to switch; your library stays.
+          https://emersio.github.io/packages/flatpak/envarso.flatpakref, to switch; your library stays.
         </p>
       </description>
     </release>
