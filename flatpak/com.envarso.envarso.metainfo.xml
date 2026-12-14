@@ -132,7 +132,7 @@
           Flatpak installs from the terminalis repository now update through flatpak update and your
           software center. If you installed a .flatpak file, run flatpak uninstall --user
           io.github.terminalis.Envarsa, then flatpak install --user
-          https://terminalis.github.io/packages/flatpak/envarsa.flatpakref, to switch; your library stays.
+          https://emersio.github.io/packages/flatpak/envarso.flatpakref, to switch; your library stays.
         </p>
       </description>
     </release>
