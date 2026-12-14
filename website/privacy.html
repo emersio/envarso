@@ -76,7 +76,7 @@
     <h2>Where your data lives</h2>
     <p>
       Everything Envarso stores lives locally in a single store file on your device: in an
-      <code>Envarso Data</code> folder beside the portable exe or AppImage,
+      <code>Envarso Data</code> folder beside the portable exe,
       <code>%APPDATA%\com.envarso\envarso.store</code> in the Microsoft Store version, and
       <code>~/.var/app/com.envarso.envarso/data/envarso.store</code> in the Linux Flatpak. The file is plaintext
       JSON by default, with optional passphrase encryption at rest in the standard
@@ -91,8 +91,7 @@
         or when you click &ldquo;Check for updates.&rdquo;
       </p>
       <p>
-        The update check exists only in the portable downloads from GitHub Releases (the Windows exe and
-        the AppImage). The <strong>Microsoft Store
+        The update check exists only in the portable Windows exe from GitHub Releases. The <strong>Microsoft Store
         and Flatpak builds make no network connection at all</strong>; the Flatpak has no network permission.
         Flatpak itself, outside the app, downloads new versions from <code>emersio.github.io</code>
         (GitHub Pages), as it does from any Flatpak source; nothing from your library is involved.

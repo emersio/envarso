@@ -3,6 +3,6 @@
     "enableGTKAppId": true
   },
   "bundle": {
-    "targets": ["appimage"]
+    "active": false
   }
 }

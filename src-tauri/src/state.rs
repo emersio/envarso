@@ -5,7 +5,7 @@
 //!   2. `store_path` in the app config file (set through Settings by
 //!      earlier versions; Settings now only offers to move the store back)
 //!   3. the default location: `Envarso Data/envarso.store` beside a
-//!      downloaded build (the exe, or the AppImage file), otherwise
+//!      downloaded build, otherwise
 //!      `<app data dir>/envarso.store` (in the Flatpak, the sandbox's own
 //!      data dir).
 
@@ -51,25 +51,14 @@ pub const STORE_FILE: &str = "envarso.store";
 /// and Flatpak builds and for dev builds, which keep the per-user folders.
 pub fn portable_dir() -> Option<PathBuf> {
     let downloaded = !cfg!(debug_assertions) && channel::current() == Channel::Direct;
-    portable_dir_with(
-        downloaded,
-        std::env::var_os("APPIMAGE").map(PathBuf::from),
-        std::env::current_exe().ok(),
-    )
+    portable_dir_with(downloaded, std::env::current_exe().ok())
 }
 
-/// An AppImage runs from a temporary mount, so its program is the
-/// `.AppImage` file the runtime names in `APPIMAGE`, not the running exe.
-fn portable_dir_with(
-    downloaded: bool,
-    appimage: Option<PathBuf>,
-    exe: Option<PathBuf>,
-) -> Option<PathBuf> {
+fn portable_dir_with(downloaded: bool, exe: Option<PathBuf>) -> Option<PathBuf> {
     if !downloaded {
         return None;
     }
-    let program = appimage.or(exe)?;
-    Some(program.parent()?.join(DATA_FOLDER))
+    Some(exe?.parent()?.join(DATA_FOLDER))
 }
 
 pub fn config_file_path(app: &tauri::AppHandle) -> PathBuf {
@@ -588,18 +577,12 @@ mod tests {
     #[test]
     fn downloaded_builds_keep_their_data_beside_the_program() {
         let exe = Path::new("stick").join("Envarso_2.1.0_x64.exe");
-        let appimage = Path::new("apps").join("Envarso_2.1.0_amd64.AppImage");
         assert_eq!(
-            portable_dir_with(true, None, Some(exe.clone())),
+            portable_dir_with(true, Some(exe.clone())),
             Some(Path::new("stick").join("Envarso Data"))
         );
         assert_eq!(
-            portable_dir_with(true, Some(appimage), Some(exe.clone())),
-            Some(Path::new("apps").join("Envarso Data")),
-            "an AppImage runs from a temporary mount; its data sits beside the .AppImage file"
-        );
-        assert_eq!(
-            portable_dir_with(false, None, Some(exe)),
+            portable_dir_with(false, Some(exe)),
             None,
             "Store, Flatpak and dev builds keep the per-user folders"
         );

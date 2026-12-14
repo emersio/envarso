@@ -102,41 +102,9 @@ jobs:
           path: out/Envarso_*.msix
           archive: false
 
-  build-linux:
-    # The AppImage inherits the build host's glibc, so ubuntu-22.04 sets its floor; when GitHub retires that image, move to the next and accept the newer floor.
-    runs-on: ubuntu-22.04
-    needs: version
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Install system packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev build-essential curl wget file \
-            libxdo-dev librsvg2-dev libssl-dev xdg-utils
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install tauri CLI
-        run: npm ci
-
-      - name: Build the AppImage
-        run: npm run build
-
-      - name: Attach artifacts to the run
-        uses: actions/upload-artifact@v7
-        with:
-          name: envarso-linux-x64
-          path: src-tauri/target/release/bundle/appimage/*.AppImage
-
   publish:
     runs-on: ubuntu-latest
-    needs: [version, build-windows, build-linux]
+    needs: [version, build-windows]
     permissions:
       contents: write
       actions: write
@@ -168,7 +136,6 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" \
             dist/*_x64.exe \
-            dist/*_amd64.AppImage \
             dist/*_x86_64.flatpak \
             --verify-tag --generate-notes --title "Envarso $VERSION"
 

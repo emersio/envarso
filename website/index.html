@@ -92,6 +92,11 @@
     },
     {
       "@type": "Question",
+      "name": "I use the AppImage. How do I get new versions?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Envarso 2.2.3 was the last AppImage; new versions come to Linux as the Flatpak. In the AppImage, export a copy of your library from Settings. Install the Flatpak with the Linux command under Download, and import the copy there. New versions then arrive through flatpak update and your software center." }
+    },
+    {
+      "@type": "Question",
       "name": "Is it free?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. Envarso is MIT-licensed and the source is on GitHub. It's built with Rust and Tauri 2." }
     }
@@ -367,7 +372,7 @@
           <summary><h3>Nothing is uploaded</h3><span class="say">There&rsquo;s no account and no server. Envarso works entirely offline.</span><span class="mark" aria-hidden="true"></span></summary>
           <div class="more"><div>
             <p>The only network request it can make is a check for new versions, and only the portable
-            downloads from GitHub (the Windows exe and the AppImage) have it. It runs when you click Check for
+            Windows exe from GitHub has it. It runs when you click Check for
             updates in Settings, or by itself if you turn that on there.
             It asks GitHub (<code>api.github.com</code>) for the latest version number and sends nothing else,
             and nothing downloads or installs itself. The Microsoft Store and Flatpak versions make no network
@@ -394,7 +399,7 @@
         <details class="row">
           <summary><h3>Your library is one file you can read</h3><span class="say">Plain JSON on your disk, with an optional passphrase.</span><span class="mark" aria-hidden="true"></span></summary>
           <div class="more"><div>
-            <p>The portable downloads keep the file in an <code>Envarso Data</code> folder beside the program, so
+            <p>The portable exe keeps the file in an <code>Envarso Data</code> folder beside the program, so
             the library travels with it. The Microsoft Store version keeps it in
             <code>%APPDATA%\com.envarso\</code>, the Flatpak in
             <code>~/.var/app/com.envarso.envarso/data/</code>. Every save writes a temporary file and
@@ -450,6 +455,15 @@
           </div></div>
         </details>
         <details class="row">
+          <summary><h3>I use the AppImage. How do I get new versions?</h3><span class="mark" aria-hidden="true"></span></summary>
+          <div class="more"><div>
+            <p>Envarso 2.2.3 was the last AppImage; new versions come to Linux as the Flatpak. In the AppImage,
+            export a copy of your library from Settings. Install the Flatpak with the Linux command under
+            <a href="#download">Download</a>, and import the copy there. New versions then arrive through
+            <code>flatpak update</code> and your software center.</p>
+          </div></div>
+        </details>
+        <details class="row">
           <summary><h3>Is it free?</h3><span class="mark" aria-hidden="true"></span></summary>
           <div class="more"><div>
             <p>Yes. Envarso is MIT-licensed and the source is on
@@ -482,8 +496,7 @@
         <div class="dl-card">
           <h3>Linux</h3>
           <p>Install the Flatpak with this command, or open the Flatpak button&rsquo;s file in your software
-          center; it then updates with your other apps. Or take the portable AppImage, which keeps your
-          library beside it.</p>
+          center; it then updates with your other apps.</p>
           <div class="dl-cmd-wrap">
             <pre class="dl-cmd"><code id="flatpak-cmd">flatpak install --user https://emersio.github.io/packages/flatpak/envarso.flatpakref</code></pre>
             <button class="copy-btn" type="button" data-copy="flatpak-cmd" aria-label="Copy command" title="Copy" hidden>
@@ -493,7 +506,6 @@
           </div>
           <div class="dl-btns">
             <a class="btn btn-primary" href="https://emersio.github.io/packages/flatpak/envarso.flatpakref" rel="noopener">Flatpak</a>
-            <a class="btn btn-ghost" href="https://github.com/emersio/envarso/releases/download/v{{version}}/Envarso_{{version}}_amd64.AppImage" rel="noopener">AppImage</a>
           </div>
         </div>
       </div>

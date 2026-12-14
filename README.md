@@ -14,7 +14,7 @@ development with C++" workload, Node, WebView2. **Linux:** Rust, Node, and
 ```
 npm install
 npm run dev      # tauri dev
-npm run build    # Windows: envarso.exe · Linux: the AppImage
+npm run build    # the release binary, envarso.exe on Windows
 cd src-tauri && cargo test     # includes every IPC command end to end
 bash tools/check-contract.sh   # the webview and the core agree on commands and events
 ```
@@ -23,8 +23,8 @@ After a Windows build, `tools/package-msix.ps1` packages the MSIX for the Micros
 with flatpak-builder from `flatpak/`; [flatpak/README.md](flatpak/README.md) covers building, running and linting
 it locally.
 
-The downloads are portable: the Windows exe and the AppImage keep the store and `config.json` in an
-`Envarso Data` folder beside themselves, so the library moves with the folder. The Microsoft Store build uses
+The Windows exe download is portable: it keeps the store and `config.json` in an `Envarso Data` folder
+beside itself, so the library moves with the folder. The Microsoft Store build uses
 `%APPDATA%\com.envarso\`, the Flatpak `~/.var/app/com.envarso.envarso/data/`, and dev
 builds the app's data folder (`%APPDATA%\com.envarso\`, or
 `~/.local/share/com.envarso/` on Linux).
@@ -40,21 +40,19 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
 ## Distribution
 
 - **Windows:** `Envarso_x.y.z_x64.exe` on [GitHub Releases](https://github.com/emersio/envarso/releases/latest),
-  portable, with no installer.
-- **Linux AppImage:** `Envarso_x.y.z_amd64.AppImage` on GitHub Releases, portable. Make it executable
-  (`chmod +x`) and run it.
-- To update either one, save the new file into the same folder; it picks up the same `Envarso Data`, and the old
-  file can be deleted.
+  portable, with no installer. To update it, save the new file into the same folder; it picks up the same
+  `Envarso Data`, and the old file can be deleted.
 - **Microsoft Store:** [Envarso on the Microsoft Store](https://apps.microsoft.com/detail/9NXMD8FFGQV1), which keeps
   it updated.
 - **Flatpak:** `flatpak install --user https://emersio.github.io/packages/flatpak/envarso.flatpakref`
   installs from the signed repository in
   [emersio/emersio.github.io](https://github.com/emersio/emersio.github.io), so `flatpak update` and
   software centers pick up each release. `Envarso_x.y.z_x86_64.flatpak` on GitHub Releases
-  installs the same app from a file, without updates.
+  installs the same app from a file, without updates. Envarso 2.2.3 was the last AppImage: to move its library to
+  the Flatpak, export a copy in its Settings and import it in the Flatpak.
 
-A version tag runs `.github/workflows/release.yml`, which builds all four and publishes the exe, the AppImage
-and the Flatpak bundle.
+A version tag runs `.github/workflows/release.yml`, which builds all three and publishes the exe and the
+Flatpak bundle.
 
 ## Layout
 
