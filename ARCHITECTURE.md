@@ -68,7 +68,7 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | `tools/check-contract.sh` | Checks that `api.js` and the command list match, that the mock answers every command, that emitted and handled events match, and that every `data-*` key has a handler. |
-| `tools/rust-notices.mjs`, `tools/check-notices.sh`, `src-tauri/about.toml` | `THIRD_PARTY_NOTICES.txt`: the script generates it with cargo-about from every library in `Cargo.lock`, plus the WebView2 loader; the check fails when `Cargo.lock` holds a library it neither credits nor lists as not built. |
+| `tools/notices.mjs`, `tools/check-notices.mjs`, `src-tauri/about.toml` | `THIRD_PARTY_NOTICES.txt`: the script generates it with cargo-about from every library in `Cargo.lock` and every shipped package in `package-lock.json`, plus the WebView2 loader and the Rust standard library; the check fails when either lockfile holds a library it neither credits nor lists as not built. |
 | `.github/workflows/ci.yml` | On every pull request: `cargo fmt --check`, `cargo test`, the contract script and the notices check on Linux, `cargo test` on Windows, and the UI tests in a job of their own. |
 | `.github/workflows/release.yml` | Tagged releases: the portable Windows exe and the MSIX, the engine tests and the AppImage on Linux, and the Flatpak bundle (through `flatpak.yml`). The exe, the AppImage and the bundle are attached to the GitHub Release. After publishing, it redeploys the website and starts `publish.yml` in `emersio/emersio.github.io`, which adds the bundle to the signed Flatpak repository. |
 | `.github/workflows/flatpak.yml` | Builds and lints the Flatpak bundle in Flathub's CI image, on pull requests that touch the packaging or the dependencies, and for `release.yml`. |

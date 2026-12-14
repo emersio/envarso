@@ -34,7 +34,7 @@ jobs:
         run: tools/check-contract.sh
 
       - name: Check third-party notices
-        run: tools/check-notices.sh
+        run: node tools/check-notices.mjs
 
   test-windows:
     runs-on: windows-latest
