@@ -17,11 +17,11 @@ npm run dev      # tauri dev
 npm run build    # Windows: envarso.exe · Linux: the AppImage
 cd src-tauri && cargo test     # includes every IPC command end to end
 bash tools/check-contract.sh   # the webview and the core agree on commands and events
-bash tools/check-notices.sh    # every library in Cargo.lock is credited
+node tools/check-notices.mjs   # every library in the lockfiles is credited
 ```
 
-The third-party notices in `THIRD_PARTY_NOTICES.txt` are regenerated with `node tools/rust-notices.mjs`, which
-needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), when `src-tauri/Cargo.lock` changes.
+The third-party notices in `THIRD_PARTY_NOTICES.txt` are regenerated with `node tools/notices.mjs`, which
+needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), when `src-tauri/Cargo.lock` or `package-lock.json` changes.
 
 After a Windows build, `tools/package-msix.ps1` packages the MSIX for the Microsoft Store. The Flatpak is built
 with flatpak-builder from `flatpak/`; [flatpak/README.md](flatpak/README.md) covers building, running and linting
