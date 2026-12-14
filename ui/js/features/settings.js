@@ -139,6 +139,9 @@ function settingsModal(S, m) {
     <section>
       <h3>About</h3>
       ${aboutSection(st, m)}
+      <div class="settings-actions">
+        <button class="btn" data-act="open-notices">Third-party notices</button>
+      </div>
     </section>
   </div>`);
 }
@@ -223,6 +226,7 @@ export const actions = {
     }
   },
   'open-releases': run(async () => api.openReleasesPage()),
+  'open-notices': run(async () => api.openNotices()),
   'reveal-store': run(async () => api.revealStore()),
   'move-store-to-default': run(async () => {
     const old = await api.moveStoreToDefault();

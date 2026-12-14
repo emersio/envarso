@@ -33,6 +33,9 @@ jobs:
       - name: Check IPC contract
         run: tools/check-contract.sh
 
+      - name: Check third-party notices
+        run: tools/check-notices.sh
+
       - uses: actions/setup-node@v7
         with:
           node-version: 22

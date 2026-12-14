@@ -68,12 +68,13 @@ flowchart LR
 | Path | What it is |
 |---|---|
 | `tools/check-contract.sh` | Checks that `api.js` and the command list match, that the mock answers every command, that emitted and handled events match, and that every `data-*` key has a handler. |
-| `.github/workflows/ci.yml` | On every pull request: `cargo fmt --check`, `cargo test` and the contract script on Linux, and `cargo test` on Windows. |
+| `tools/rust-notices.mjs`, `tools/check-notices.sh`, `src-tauri/about.toml` | `THIRD_PARTY_NOTICES.txt`: the script generates it with cargo-about from every library in `Cargo.lock`, plus the WebView2 loader; the check fails when `Cargo.lock` holds a library it neither credits nor lists as not built. |
+| `.github/workflows/ci.yml` | On every pull request: `cargo fmt --check`, `cargo test`, the contract script, the notices check and the UI tests on Linux, and `cargo test` on Windows. |
 | `.github/workflows/release.yml` | Tagged releases: the portable Windows exe and the MSIX, the engine tests and the AppImage on Linux, and the Flatpak bundle (through `flatpak.yml`). The exe, the AppImage and the bundle are attached to the GitHub Release. After publishing, it redeploys the website and starts `publish.yml` in `emersio/emersio.github.io`, which adds the bundle to the signed Flatpak repository. |
 | `.github/workflows/flatpak.yml` | Builds and lints the Flatpak bundle in Flathub's CI image, on pull requests that touch the packaging or the dependencies, and for `release.yml`. |
 | `tools/package-msix.ps1`, `Package.appxmanifest`, `Assets/` | Microsoft Store packaging. |
 | `flatpak/`, `tools/flatpak-cargo-sources.sh` | The Flatpak: its manifest, desktop file and metainfo, and the script that lists every crate in `Cargo.lock` as a source for the offline build. The app identifier is `com.envarso`, and the Flatpak ID `com.envarso.envarso`. `flatpak/README.md` covers building, linting and how the bundle reaches users. |
-| `website/` | envarso.com, published by `pages.yml`, which fills the newest release's version into the download links; `release.yml` redeploys it after each release. |
+| `website/` | envarso.com, published by `pages.yml`, which fills the newest release's version into the download links and adds `THIRD_PARTY_NOTICES.txt`; `release.yml` redeploys it after each release. |
 
 ## From the webview to disk
 

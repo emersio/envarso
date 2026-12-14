@@ -137,6 +137,7 @@ const COMMANDS = {
   check_for_updates: () => { S.updateAvailable = '9.9.9'; return { latest: '9.9.9', updateAvailable: true }; },
   set_auto_update_check: ({ enabled }) => { S.autoUpdateCheck = enabled; },
   open_releases_page: () => {},
+  open_notices: () => {},
   ui_log: ({ level, message }) => console.log(`[ui:${level}]`, message),
 };
 
