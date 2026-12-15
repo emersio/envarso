@@ -69,6 +69,8 @@ export const api = {
   setAutoUpdateCheck: (enabled) => invoke('set_auto_update_check', { enabled }),
   openReleasesPage: () => invoke('open_releases_page'),
   openNotices: () => invoke('open_notices'),
+  openFeedback: () => invoke('open_feedback'),
+  openTerms: () => invoke('open_terms'),
 
   uiLog: (level, message) => invoke('ui_log', { level, message }).catch(() => {}),
 };

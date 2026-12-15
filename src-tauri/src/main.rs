@@ -87,6 +87,8 @@ fn main() {
             update::set_auto_update_check,
             update::open_releases_page,
             commands::open_notices,
+            commands::open_feedback,
+            commands::open_terms,
             commands::transfer::pick_import_store,
             commands::transfer::inspect_import,
             commands::transfer::apply_import,
