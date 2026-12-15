@@ -8,7 +8,7 @@ The build has no network either, so every crate in `src-tauri/Cargo.lock` is lis
 `cargo-sources.json`. That file is generated, not committed:
 
 ```sh
-tools/flatpak-cargo-sources.sh
+bash tools/flatpak-cargo-sources.sh
 ```
 
 Run it again whenever `Cargo.lock` changes. It needs `python3` with `pip`.

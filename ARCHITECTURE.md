@@ -67,7 +67,7 @@ flowchart LR
 
 | Path | What it is |
 |---|---|
-| `tools/check-contract.sh` | Checks that `api.js` and the command list match, that the mock answers every command, that emitted and handled events match, and that every `data-*` key has a handler. |
+| `tools/check-contract.mjs` | Checks that the commands `api.js` invokes, the command list and the `#[tauri::command]` functions match, that each call passes the arguments its command takes, that emitted and handled events match, that the mock answers every command, and that every `data-*` key has a handler. |
 | `tools/notices.mjs`, `tools/check-notices.mjs`, `src-tauri/about.toml` | `THIRD_PARTY_NOTICES.txt`: the script generates it with cargo-about from every library in `Cargo.lock` and every shipped package in `package-lock.json`, plus the WebView2 loader and the Rust standard library; the check fails when either lockfile holds a library it neither credits nor lists as not built. |
 | `.github/workflows/ci.yml` | On every pull request: `cargo fmt --check`, `cargo test`, the contract script and the notices check on Linux, `cargo test` on Windows, and the UI tests in a job of their own. |
 | `.github/workflows/release.yml` | Tagged releases: the portable Windows exe and the MSIX, the engine tests and the AppImage on Linux, and the Flatpak bundle (through `flatpak.yml`). The exe, the AppImage and the bundle are attached to the GitHub Release. After publishing, it redeploys the website and starts `publish.yml` in `emersio/emersio.github.io`, which adds the bundle to the signed Flatpak repository. |
@@ -178,6 +178,6 @@ Two more rules support these:
   dialogs are stood in for by calling the staging function each dialog command uses.
 - **The clipboard test** is `#[ignore]` because it needs a desktop session. Run it with
   `cargo test -- --ignored copy`; on Linux, `xvfb-run` provides one.
-- **`tools/check-contract.sh`** checks that both sides stay wired.
+- **`tools/check-contract.mjs`** checks that both sides stay wired.
 - **The UI itself** can be clicked through in a plain browser against `mock.js`, or in the app with
   `ENVARSO_DEMO=1 npm run dev`.

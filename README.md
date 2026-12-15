@@ -18,7 +18,7 @@ npm run build    # Windows: envarso.exe · Linux: the AppImage
 npm test         # the webview's tests
 cargo fmt --check --manifest-path src-tauri/Cargo.toml
 cd src-tauri && cargo test     # includes every IPC command end to end
-bash tools/check-contract.sh   # the webview and the core agree on commands and events
+node tools/check-contract.mjs  # the webview and the core agree on commands, arguments and events
 node tools/check-notices.mjs   # every library in the lockfiles is credited
 ```
 

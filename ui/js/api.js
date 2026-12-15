@@ -10,8 +10,7 @@ if (!window.__TAURI__) {
   const { installMock } = await import('./mock.js');
   installMock();
 }
-const { core, event } = window.__TAURI__;
-const invoke = (cmd, args) => core.invoke(cmd, args);
+const { core: { invoke }, event } = window.__TAURI__;
 
 export const onEvent = (name, handler) => event.listen(name, handler);
 
