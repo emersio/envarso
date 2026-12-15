@@ -1,6 +1,6 @@
 Envarso third-party notices
 
-Envarso is licensed under the MIT License. It includes the software below, under the licences given with each.
+Envarso is licensed under the MIT License. It includes the software below, under the licenses given with each.
 
 ================================================================================
 Native libraries

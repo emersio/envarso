@@ -32,7 +32,7 @@ flowchart LR
 
 | File | What it owns |
 |---|---|
-| `main.rs` | Builds the app: plugins (single instance, dialog, opener), boot-time state, the drag-and-drop hook and the command list. It also sets the Windows title-bar colours. |
+| `main.rs` | Builds the app: plugins (single instance, dialog, opener), boot-time state, the drag-and-drop hook and the command list. It also sets the Windows title-bar colors. |
 | `state.rs` | Holds the in-memory state, meaning the session (unlocked, locked or corrupt), the config, and the tokens for picked files and write targets. It also resolves the store location (`ENVARSO_STORE_PATH`, then a location chosen in an earlier version, then `Envarso Data` beside a downloaded build, otherwise app data, which in the Flatpak is the sandbox's own data folder), loads `config.json` forgivingly, and seeds demo data (`ENVARSO_DEMO`, from `demo.json`). |
 | `store.rs` | Defines the store file: its format, serialization, `open` (plain or age), `save` with a `.bak`, `write_atomic`, `align_backup`, and `merge_import` for imports. |
 | `envfile.rs` | The `.env` line model (`Line`), which is also the editor's wire format. Covers parsing, serialization, value quoting, and the merge that writes `.env.local` and reports its changes in the same pass. |
@@ -97,7 +97,7 @@ A user action goes around one loop. **Action, then state, then render:**
 
 `.env.local` writes and `config.json` also go through `write_atomic`.
 
-**Native dialogs** run on a worker thread through `dialog_path`. Cancelling returns `None`. On Linux they go
+**Native dialogs** run on a worker thread through `dialog_path`. Canceling returns `None`. On Linux they go
 through the desktop portal, which is how the Flatpak sees the user's files.
 
 **Drag and drop** is a window event, not a command. Rust reads the dropped file, stages it, and emits a

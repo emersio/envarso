@@ -89,7 +89,7 @@ mod tests {
 
     #[cfg(target_os = "linux")]
     #[test]
-    fn a_flatpak_is_recognised_by_its_info_file() {
+    fn a_flatpak_is_recognized_by_its_info_file() {
         let dir = crate::store::fixtures::tmp_dir("flatpak-info");
         let info = dir.join(".flatpak-info");
         assert!(!in_flatpak(&info));
