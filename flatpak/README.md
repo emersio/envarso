@@ -42,7 +42,7 @@ flatpak build-bundle repo Envarso.flatpak com.envarso.envarso \
 
 ```sh
 flatpak run --command=flatpak-builder-lint org.flatpak.Builder manifest flatpak/com.envarso.envarso.yml
-flatpak run --command=flatpak-builder-lint org.flatpak.Builder repo repo
+flatpak run --command=flatpak-builder-lint org.flatpak.Builder --exceptions --user-exceptions flatpak/lint-exceptions.json repo repo
 ```
 
 Both should pass. The one known difference is the source: this manifest builds the checkout it sits in
