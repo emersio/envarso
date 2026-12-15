@@ -30,10 +30,6 @@ tauri-plugin-dialog = { version = "2", default-features = false, features = ["xd
 ashpd = { version = "0.13", default-features = false, features = ["tokio", "documents"] }
 gtk = "0.19"
 
-[features]
-default = ["custom-protocol"]
-custom-protocol = ["tauri/custom-protocol"]
-
 [dev-dependencies]
 tauri = { version = "2", features = ["test"] }
 
