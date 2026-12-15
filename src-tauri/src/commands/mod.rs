@@ -135,3 +135,21 @@ pub fn open_notices(app: AppHandle) -> R<()> {
         .open_url(NOTICES_URL, None::<&str>)
         .map_err(|e| format!("could not open the third-party notices: {e}"))
 }
+
+const FEEDBACK_URL: &str = "https://envarso.com/feedback/";
+
+#[tauri::command]
+pub fn open_feedback(app: AppHandle) -> R<()> {
+    app.opener()
+        .open_url(FEEDBACK_URL, None::<&str>)
+        .map_err(|e| format!("could not open the feedback page: {e}"))
+}
+
+const TERMS_URL: &str = "https://envarso.com/terms.html";
+
+#[tauri::command]
+pub fn open_terms(app: AppHandle) -> R<()> {
+    app.opener()
+        .open_url(TERMS_URL, None::<&str>)
+        .map_err(|e| format!("could not open the terms of service: {e}"))
+}

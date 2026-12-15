@@ -138,6 +138,8 @@ const COMMANDS = {
   set_auto_update_check: ({ enabled }) => { S.autoUpdateCheck = enabled; },
   open_releases_page: () => {},
   open_notices: () => {},
+  open_feedback: () => {},
+  open_terms: () => {},
   ui_log: ({ level, message }) => console.log(`[ui:${level}]`, message),
 };
 
