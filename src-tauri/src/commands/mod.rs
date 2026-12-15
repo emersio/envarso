@@ -51,7 +51,7 @@ fn mutate<T>(state: &State<'_, AppState>, f: impl FnOnce(&mut Store) -> R<T>) ->
 }
 
 /// Run a native file dialog on a worker thread and resolve the picked
-/// path. `Ok(None)` means the user cancelled.
+/// path. `Ok(None)` means the user canceled.
 async fn dialog_path(
     app: &AppHandle,
     open: impl FnOnce(FileDialogBuilder<Wry>) -> Option<FilePath> + Send + 'static,

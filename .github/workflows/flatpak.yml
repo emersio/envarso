@@ -67,7 +67,7 @@ jobs:
           build-dir: builddir
           cache-key: flatpak-builder-${{ hashFiles('flatpak/com.envarso.envarso.yml', 'src-tauri/Cargo.lock') }}
 
-      - name: Show the catalogue report
+      - name: Show the catalog report
         continue-on-error: true
         run: |
           appstreamcli --version
