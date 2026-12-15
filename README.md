@@ -8,20 +8,23 @@ JSON file on disk; no cloud, no telemetry, no egress except an opt-in update che
 ## Build
 
 Prereqs — **Windows:** Rust (the default MSVC toolchain), Visual Studio Build Tools with the "Desktop
-development with C++" workload, Node, WebView2. **Linux:** Rust, Node, and
+development with C++" workload, Node.js 22.22.2+ or 24.15+, WebView2. **Linux:** Rust, Node.js 22.22.2+ or 24.15+, and
 `sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev librsvg2-dev libssl-dev xdg-utils`.
 
 ```
-npm install
+npm ci
 npm run dev      # tauri dev
 npm run build    # Windows: envarso.exe · Linux: the AppImage
+npm test         # the webview's tests
+cargo fmt --check --manifest-path src-tauri/Cargo.toml
 cd src-tauri && cargo test     # includes every IPC command end to end
 bash tools/check-contract.sh   # the webview and the core agree on commands and events
 node tools/check-notices.mjs   # every library in the lockfiles is credited
 ```
 
 The third-party notices in `THIRD_PARTY_NOTICES.txt` are regenerated with `node tools/notices.mjs`, which
-needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), when `src-tauri/Cargo.lock` or `package-lock.json` changes.
+needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), when `src-tauri/Cargo.lock` or `package-lock.json` changes;
+`node tools/check-notices.mjs` fails on a library it neither credits nor lists as not built.
 
 After a Windows build, `tools/package-msix.ps1` packages the MSIX for the Microsoft Store. The Flatpak is built
 with flatpak-builder from `flatpak/`; [flatpak/README.md](flatpak/README.md) covers building, running and linting
@@ -37,6 +40,7 @@ any static server opens the UI in a plain browser against canned responses (`ui/
 
 The app version lives only in `package.json`: `tauri.conf.json` points Tauri at it, and the release workflows
 read it from there. `npm version X.Y.Z --no-git-tag-version` bumps it, with `package-lock.json`.
+Each release needs a matching `<release>` entry in the Flatpak metainfo.
 `src-tauri/icons/` keeps just the icons the bundles use. `npx tauri icon <source.png>` regenerates the full set
 (including iOS, Android and macOS files this project doesn't ship); commit only the ones `tauri.conf.json`
 lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
