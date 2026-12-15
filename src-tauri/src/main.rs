@@ -88,6 +88,7 @@ fn main() {
             update::open_releases_page,
             commands::open_notices,
             commands::open_feedback,
+            commands::open_privacy,
             commands::open_terms,
             commands::transfer::pick_import_store,
             commands::transfer::inspect_import,

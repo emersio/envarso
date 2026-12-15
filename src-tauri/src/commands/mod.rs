@@ -145,6 +145,15 @@ pub fn open_feedback(app: AppHandle) -> R<()> {
         .map_err(|e| format!("could not open the feedback page: {e}"))
 }
 
+const PRIVACY_URL: &str = "https://envarso.com/privacy.html";
+
+#[tauri::command]
+pub fn open_privacy(app: AppHandle) -> R<()> {
+    app.opener()
+        .open_url(PRIVACY_URL, None::<&str>)
+        .map_err(|e| format!("could not open the privacy policy: {e}"))
+}
+
 const TERMS_URL: &str = "https://envarso.com/terms.html";
 
 #[tauri::command]

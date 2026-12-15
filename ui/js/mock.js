@@ -139,6 +139,7 @@ const COMMANDS = {
   open_releases_page: () => {},
   open_notices: () => {},
   open_feedback: () => {},
+  open_privacy: () => {},
   open_terms: () => {},
   ui_log: ({ level, message }) => console.log(`[ui:${level}]`, message),
 };

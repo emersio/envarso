@@ -70,6 +70,7 @@ export const api = {
   openReleasesPage: () => invoke('open_releases_page'),
   openNotices: () => invoke('open_notices'),
   openFeedback: () => invoke('open_feedback'),
+  openPrivacy: () => invoke('open_privacy'),
   openTerms: () => invoke('open_terms'),
 
   uiLog: (level, message) => invoke('ui_log', { level, message }).catch(() => {}),
