@@ -1,7 +1,2 @@
-# LF everywhere — repo and working tree, on any OS.
+# Check text files out with LF everywhere, whatever core.autocrlf says.
 * text=auto eol=lf
-
-# Binary assets — never converted.
-*.png binary
-*.ico binary
-*.icns binary
