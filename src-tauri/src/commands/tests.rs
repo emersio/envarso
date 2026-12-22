@@ -354,7 +354,7 @@ fn copy_puts_the_value_or_the_raw_block_on_the_clipboard() {
     let env = Env::new("cmd-copy");
     let a = env.capture("alpha", ALPHA);
     let b = env.capture("beta", BETA);
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     let original = arboard::Clipboard::new()
         .and_then(|mut c| c.get_text())
         .ok();
@@ -370,14 +370,14 @@ fn copy_puts_the_value_or_the_raw_block_on_the_clipboard() {
         "the block is the raw snapshot, byte for byte"
     );
 
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     if let Some(text) = original {
         let _ = arboard::Clipboard::new().and_then(|mut c| c.set_text(text));
     }
 }
 
 /// The clipboard's text, read the way another app would paste it.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 fn pasted() -> String {
     arboard::Clipboard::new().unwrap().get_text().unwrap()
 }

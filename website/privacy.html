@@ -58,7 +58,7 @@
   <div class="container">
     <p class="kicker"># privacy</p>
     <h1><span class="accent">Envarso</span> Privacy Policy</h1>
-    <p class="updated">Last updated: December 13, 2026</p>
+    <p class="updated">Last updated: December 22, 2026</p>
 
     <p class="lede">
       Envarso is <strong>local-first</strong>. There are no accounts, no cloud, no telemetry, and no analytics.
@@ -77,8 +77,9 @@
     <p>
       Everything Envarso stores lives locally in a single store file on your device: in an
       <code>Envarso Data</code> folder beside the portable exe or AppImage,
-      <code>%APPDATA%\com.envarso\envarso.store</code> in the Microsoft Store version, and
-      <code>~/.var/app/com.envarso.envarso/data/envarso.store</code> in the Linux Flatpak. The file is plaintext
+      <code>%APPDATA%\com.envarso\envarso.store</code> in the Microsoft Store version,
+      <code>~/.var/app/com.envarso.envarso/data/envarso.store</code> in the Linux Flatpak, and
+      <code>~/Library/Application Support/com.envarso/envarso.store</code> in the Mac version. The file is plaintext
       JSON by default, with optional passphrase encryption at rest in the standard
       <a href="https://age-encryption.org" rel="noopener">age</a> format. It is never uploaded or synchronized by Envarso; any backup is something you set up yourself.
     </p>
@@ -92,10 +93,10 @@
       </p>
       <p>
         The update check exists only in the portable downloads from GitHub Releases (the Windows exe and
-        the AppImage). The <strong>Microsoft Store
-        and Flatpak builds make no network connection at all</strong>; the Flatpak has no network permission.
+        the AppImage). The <strong>Microsoft Store,
+        Flatpak and Mac builds make no network connection at all</strong>; the Flatpak has no network permission.
         Flatpak itself, outside the app, downloads new versions from <code>emersio.github.io</code>
-        (GitHub Pages), as it does from any Flatpak source; nothing from your library is involved.
+        (GitHub Pages), as it does from any Flatpak source, and Homebrew downloads the Mac version from GitHub; nothing from your library is involved.
       </p>
     </div>
     <p>When it runs, the update check makes <strong>one HTTPS GET</strong> to:</p>

@@ -1,12 +1,13 @@
 //! How this copy of Envarso was installed: downloaded from GitHub,
-//! from the Microsoft Store, or as a Flatpak. Detected once and cached;
-//! the rest of the core asks this module instead of probing the system
-//! itself.
+//! from the Microsoft Store, as a Flatpak, or with Homebrew. Detected
+//! once and cached; the rest of the core asks this module instead of
+//! probing the system itself.
 
 use serde::Serialize;
 use std::sync::OnceLock;
 
-/// Serialized for the UI as `"direct"`, `"microsoft-store"` or `"flatpak"`.
+/// Serialized for the UI as `"direct"`, `"microsoft-store"`, `"flatpak"`
+/// or `"homebrew"`.
 /// A Mac App Store variant would answer yes to both questions below.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "kebab-case")]
@@ -18,13 +19,20 @@ pub enum Channel {
     MicrosoftStore,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     Flatpak,
+    /// macOS, which installs and updates only through the emersio
+    /// Homebrew tap.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    Homebrew,
 }
 
 impl Channel {
-    /// Updates arrive through a store, so the in-app update check
-    /// (which points at GitHub releases) stays off.
+    /// Updates arrive through a store or Homebrew, so the in-app update
+    /// check (which points at GitHub releases) stays off.
     pub fn updates_externally(self) -> bool {
-        matches!(self, Channel::MicrosoftStore | Channel::Flatpak)
+        matches!(
+            self,
+            Channel::MicrosoftStore | Channel::Flatpak | Channel::Homebrew
+        )
     }
 
     /// Files outside the app's own folders are reachable only through
@@ -49,6 +57,9 @@ fn detect() -> Channel {
     if in_flatpak(std::path::Path::new("/.flatpak-info")) {
         return Channel::Flatpak;
     }
+    #[cfg(target_os = "macos")]
+    return Channel::Homebrew;
+    #[cfg(not(target_os = "macos"))]
     Channel::Direct
 }
 
@@ -82,9 +93,14 @@ mod tests {
 
     #[test]
     fn channels_serialize_for_the_ui() {
-        let names = [Channel::Direct, Channel::MicrosoftStore, Channel::Flatpak]
-            .map(|c| serde_json::to_value(c).unwrap());
-        assert_eq!(names, ["direct", "microsoft-store", "flatpak"]);
+        let names = [
+            Channel::Direct,
+            Channel::MicrosoftStore,
+            Channel::Flatpak,
+            Channel::Homebrew,
+        ]
+        .map(|c| serde_json::to_value(c).unwrap());
+        assert_eq!(names, ["direct", "microsoft-store", "flatpak", "homebrew"]);
     }
 
     #[cfg(target_os = "linux")]

@@ -102,6 +102,43 @@ jobs:
           path: out/Envarso_*.msix
           archive: false
 
+  build-macos:
+    runs-on: macos-latest
+    needs: version
+    timeout-minutes: 60
+    env:
+      APP: Envarso
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install tauri CLI
+        run: npm ci
+
+      - name: Build the app
+        run: npx tauri build --target aarch64-apple-darwin --bundles app
+
+      - name: Check the app is Apple Silicon only
+        working-directory: src-tauri/target/aarch64-apple-darwin/release/bundle/macos
+        run: |
+          for f in "$APP.app"/Contents/MacOS/*; do
+            archs=$(lipo -archs "$f")
+            [ "$archs" = arm64 ] || { echo "::error::$f is $archs, expected arm64"; exit 1; }
+          done
+
+      - name: Pack the bundle (tar keeps symlinks and exec bits)
+        run: tar -C src-tauri/target/aarch64-apple-darwin/release/bundle/macos -czf macos-unsigned.tar.gz "$APP.app"
+
+      - name: Attach the unsigned app to the run
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-unsigned
+          path: macos-unsigned.tar.gz
+
   build-linux:
     # The AppImage inherits the build host's glibc, so ubuntu-22.04 sets its floor; when GitHub retires that image, move to the next and accept the newer floor.
     runs-on: ubuntu-22.04

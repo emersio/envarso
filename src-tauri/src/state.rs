@@ -47,8 +47,9 @@ const DATA_FOLDER: &str = "Envarso Data";
 pub const STORE_FILE: &str = "envarso.store";
 
 /// Where a downloaded build keeps its library: `Envarso Data` beside the
-/// program, so the library travels with it. None for the Microsoft Store
-/// and Flatpak builds and for dev builds, which keep the per-user folders.
+/// program, so the library travels with it. None for the Microsoft Store,
+/// Flatpak and Homebrew builds and for dev builds, which keep the per-user
+/// folders.
 pub fn portable_dir() -> Option<PathBuf> {
     let downloaded = !cfg!(debug_assertions) && channel::current() == Channel::Direct;
     portable_dir_with(

@@ -9,7 +9,7 @@
 //! It runs in exactly two cases: the user clicks "Check for updates",
 //! or the user has turned on the automatic check (off by default) —
 //! then at most once per 24h, shortly after launch. Builds that update
-//! through a store (Microsoft Store, Flatpak) never run it.
+//! through the Microsoft Store, Flatpak or Homebrew never run it.
 //!
 //! Invariant: ONE-EGRESS (ARCHITECTURE.md).
 
