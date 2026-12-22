@@ -157,7 +157,12 @@ fn a_fresh_store_is_unlocked_and_empty() {
     // Tauri's version (the mock app's 0.1.0), not Cargo's 0.0.0.
     assert_eq!(st["appVersion"], env.app.package_info().version.to_string());
     // A test build has no package identity and runs outside a Flatpak.
-    assert_eq!(st["channel"], "direct");
+    let channel = if cfg!(target_os = "macos") {
+        "homebrew"
+    } else {
+        "direct"
+    };
+    assert_eq!(st["channel"], channel);
     assert_eq!(st["customLocation"], false);
 }
 
