@@ -103,7 +103,7 @@ jobs:
           archive: false
 
   build-macos:
-    runs-on: macos-latest
+    runs-on: blacksmith-6vcpu-macos-latest
     needs: version
     timeout-minutes: 60
     env:
@@ -177,7 +177,7 @@ jobs:
           path: ${{ env.ZIP }}
 
   verify-macos:
-    runs-on: macos-latest
+    runs-on: blacksmith-6vcpu-macos-latest
     needs: sign-macos
     timeout-minutes: 15
     env:
