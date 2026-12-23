@@ -10,11 +10,12 @@ JSON file on disk; no cloud, no telemetry, no egress except an opt-in update che
 Prereqs — **Windows:** Rust (the default MSVC toolchain), Visual Studio Build Tools with the "Desktop
 development with C++" workload, Node.js 22.22.2+ or 24.15+, WebView2. **Linux:** Rust, Node.js 22.22.2+ or 24.15+, and
 `sudo apt install libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev librsvg2-dev libssl-dev xdg-utils`.
+**macOS:** Rust, the Xcode Command Line Tools, Node.js 22.22.2+ or 24.15+; the app needs macOS 14 on Apple Silicon.
 
 ```
 npm ci
 npm run dev      # tauri dev
-npm run build    # Windows: envarso.exe · Linux: the AppImage
+npm run build    # Windows: envarso.exe · Linux: the AppImage · macOS: Envarso.app and a .dmg
 npm test         # the webview's tests
 cargo fmt --check --manifest-path src-tauri/Cargo.toml
 cd src-tauri && cargo test     # includes every IPC command end to end
@@ -33,8 +34,9 @@ it locally.
 The downloads are portable: the Windows exe and the AppImage keep the store and `config.json` in an
 `Envarso Data` folder beside themselves, so the library moves with the folder. The Microsoft Store build uses
 `%APPDATA%\com.envarso\`, the Flatpak `~/.var/app/com.envarso.envarso/data/`, and dev
-builds the app's data folder (`%APPDATA%\com.envarso\`, or
-`~/.local/share/com.envarso/` on Linux).
+builds the app's data folder (`%APPDATA%\com.envarso\`,
+`~/.local/share/com.envarso/` on Linux, or `~/Library/Application Support/com.envarso/` on macOS, where release
+builds use it too).
 `ENVARSO_STORE_PATH` overrides it; `ENVARSO_DEMO=1` seeds sample projects. Serving `ui/` from
 any static server opens the UI in a plain browser against canned responses (`ui/js/mock.js`).
 
@@ -42,7 +44,7 @@ The app version lives only in `package.json`: `tauri.conf.json` points Tauri at 
 read it from there. `npm version X.Y.Z --no-git-tag-version` bumps it, with `package-lock.json`.
 Each release needs a matching `<release>` entry in the Flatpak metainfo.
 `src-tauri/icons/` keeps just the icons the bundles use. `npx tauri icon <source.png>` regenerates the full set
-(including iOS, Android and macOS files this project doesn't ship); commit only the ones `tauri.conf.json`
+(including iOS and Android files this project doesn't ship); commit only the ones `tauri.conf.json`
 lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
 
 ## Distribution
@@ -62,7 +64,7 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
   installs the same app from a file, without updates.
 
 A version tag runs `.github/workflows/release.yml`, which builds all four and publishes the exe, the AppImage
-and the Flatpak bundle.
+and the Flatpak bundle. It also builds an unsigned macOS app, which stays on the run.
 
 ## Layout
 

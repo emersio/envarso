@@ -31,6 +31,16 @@ fn write_clipboard(text: String) -> Result<(), String> {
     })
 }
 
+/// Raw clipboard write. The text is marked concealed, so clipboard
+/// managers that honor the convention skip it.
+#[cfg(target_os = "macos")]
+fn write_clipboard(text: String) -> Result<(), String> {
+    use arboard::SetExtApple;
+    let mut cb = arboard::Clipboard::new().map_err(|e| e.to_string())?;
+    let set = cb.set().exclude_from_history();
+    set.text(text).map_err(|e| e.to_string())
+}
+
 /// How long a copied secret stays on the clipboard before Envarso
 /// clears it — matches the 30s reveal auto-hide.
 const CLIPBOARD_TTL: std::time::Duration = std::time::Duration::from_secs(30);
@@ -38,7 +48,7 @@ const CLIPBOARD_TTL: std::time::Duration = std::time::Duration::from_secs(30);
 /// Bumped on every secret copy; an expiring timer only acts if it is
 /// still the latest, so re-copying restarts the 30s rather than
 /// inheriting the old deadline.
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 static CLIPBOARD_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Copy a secret: write it, then clear it after CLIPBOARD_TTL — but
@@ -46,7 +56,7 @@ static CLIPBOARD_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::A
 /// what was copied, so nothing of anyone else's is ever clobbered.
 ///
 /// Invariant: CLIPBOARD-CLEARS (ARCHITECTURE.md).
-#[cfg(windows)]
+#[cfg(any(windows, target_os = "macos"))]
 pub(crate) fn copy_secret_to_clipboard(text: String) -> Result<(), String> {
     use std::sync::atomic::Ordering;
     write_clipboard(text.clone())?;
