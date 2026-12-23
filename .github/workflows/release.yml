@@ -178,7 +178,7 @@ jobs:
 
   verify-macos:
     runs-on: blacksmith-6vcpu-macos-latest
-    needs: sign-macos
+    needs: [version, sign-macos]
     timeout-minutes: 15
     env:
       APP: Envarso
@@ -206,9 +206,30 @@ jobs:
           grep -vE '^(/usr/lib/|/System/Library/|@rpath/|@executable_path/|@loader_path/)' links.txt > outside.txt || true
           [ ! -s outside.txt ] || { echo "::error::Links outside macOS and the bundle:"; cat outside.txt; exit 1; }
 
+      - name: The Homebrew cask installs the app and clears its quarantine flag
+        env:
+          CASK: envarso
+          VERSION: ${{ needs.version.outputs.version }}
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          brew update
+          brew tap emersio/tap
+          ZIP=$(ls "$PWD"/*_macos.zip)
+          SHA=$(shasum -a 256 "$ZIP" | cut -d' ' -f1)
+          sed -i '' -E "s|^  version \".*\"|  version \"$VERSION\"|; s|^  sha256 \".*\"|  sha256 \"$SHA\"|; s|^  url \".*\"|  url \"file://$ZIP\"|" \
+            "$(brew --repository emersio/tap)/Casks/$CASK.rb"
+          brew trust --cask "emersio/tap/$CASK"
+          brew fetch --cask "emersio/tap/$CASK"
+          xattr -p com.apple.quarantine "$(brew --cache --cask "emersio/tap/$CASK")"
+          brew install --cask "emersio/tap/$CASK"
+          xattr -lr "/Applications/$APP.app" > flags.txt
+          if grep -q com.apple.quarantine flags.txt; then
+            echo "::error::The installed app is still quarantined, so macOS would block it"; exit 1
+          fi
+
       - name: Launch smoke test
         run: |
-          open -a "$PWD/$APP.app" && sleep 10
+          open -a "/Applications/$APP.app" && sleep 10
           pgrep -f "$APP.app/Contents/MacOS" && pkill -f "$APP.app/Contents/MacOS"
 
   build-linux:
@@ -310,3 +331,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "$GITHUB_REF_NAME" dist/*_macos.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+      - name: Update the Homebrew cask
+        env:
+          GH_TOKEN: ${{ secrets.PACKAGES_RELEASE_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          SHA=$(sha256sum dist/*_macos.zip | cut -d' ' -f1)
+          gh workflow run bump.yml --repo emersio/homebrew-tap --ref main \
+            -f cask=envarso -f version="$VERSION" -f sha256="$SHA"
