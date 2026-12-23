@@ -1,0 +1,23 @@
+# Envarso
+
+> A free, open-source app for Windows, macOS and Linux that keeps a copy of every project's .env file on your own computer.
+
+Envarso keeps each .env file as it was, with its earlier versions, shows which projects share a key and whether the values match, and writes a .env.local for a fresh checkout from its .env.example. Values stay hidden until shown, and the library is one JSON file with an optional passphrase. Nothing is uploaded: the only network request is an optional check for new versions in the portable downloads.
+
+License: MIT.
+
+## Install
+
+- [Microsoft Store](https://apps.microsoft.com/detail/9NXMD8FFGQV1): Windows 10 or 11, 64-bit
+- [Flatpak](https://emersio.github.io/packages/flatpak/envarso.flatpakref): Linux, x86_64. `flatpak install --user https://emersio.github.io/packages/flatpak/envarso.flatpakref`
+- [Homebrew](https://github.com/emersio/homebrew-tap): Macs with Apple Silicon, on macOS 14 or later. `brew install --cask emersio/tap/envarso`
+- [Portable downloads](https://github.com/emersio/envarso/releases/latest): a Windows exe and a Linux AppImage
+
+## Links
+
+- [Website](https://envarso.com/)
+- [Source code](https://github.com/emersio/envarso)
+- [README](https://github.com/emersio/envarso/blob/main/README.md)
+- [Report a problem](https://github.com/emersio/envarso/issues)
+- [Privacy Policy](https://envarso.com/privacy.html)
+- [Terms of Service](https://envarso.com/terms.html)
