@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Envarso: one place for all your .env files (Windows and Linux)</title>
+<title>Envarso: one place for all your .env files (Windows, macOS and Linux)</title>
 <meta name="description" content="Keep a copy of every project's .env file on your computer, see which projects share a key, and set up fresh checkouts. Free, open source, nothing uploaded.">
 <link rel="canonical" href="https://envarso.com/">
 <meta name="robots" content="index, follow">
@@ -17,7 +17,7 @@
 <meta property="og:site_name" content="Envarso">
 <meta property="og:url" content="https://envarso.com/">
 <meta property="og:title" content="Envarso: one place for all your .env files">
-<meta property="og:description" content="Keep a copy of each project's .env file on your computer, see which projects share a key, and set up a fresh checkout from its .env.example. Free and open source, for Windows and Linux. Nothing is uploaded.">
+<meta property="og:description" content="Keep a copy of each project's .env file on your computer, see which projects share a key, and set up a fresh checkout from its .env.example. Free and open source, for Windows, macOS and Linux. Nothing is uploaded.">
 <meta property="og:image" content="https://envarso.com/brand/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -26,7 +26,7 @@
 <!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Envarso: one place for all your .env files">
-<meta name="twitter:description" content="Keep a copy of each project's .env file on your computer, see which projects share a key, and set up a fresh checkout from its .env.example. Free and open source, for Windows and Linux.">
+<meta name="twitter:description" content="Keep a copy of each project's .env file on your computer, see which projects share a key, and set up a fresh checkout from its .env.example. Free and open source, for Windows, macOS and Linux.">
 <meta name="twitter:image" content="https://envarso.com/brand/og-image.png">
 <meta name="twitter:image:alt" content="Envarso card: the app icon and the line 'One place for all your .env files', beside a panel of masked keys, one marked as shared with another project.">
 
@@ -41,7 +41,7 @@
   "@type": "SoftwareApplication",
   "name": "Envarso",
   "applicationCategory": "DeveloperApplication",
-  "operatingSystem": "Windows 10, Windows 11, Linux",
+  "operatingSystem": "Windows 10, Windows 11, macOS 14 or later, Linux",
   "url": "https://envarso.com/",
   "downloadUrl": "https://github.com/emersio/envarso/releases/latest",
   "license": "https://github.com/emersio/envarso/blob/main/LICENSE",
@@ -198,6 +198,7 @@
     border-radius: 12px; padding: 24px;
     display: flex; flex-direction: column; gap: 10px; min-width: 0;
   }
+  .dl-card:last-child { grid-column: 1 / -1; }
   .dl-card h3 { margin: 0; font-size: 18px; }
   .dl-card p { margin: 0; color: var(--muted); font-size: 15px; }
   .dl-cmd-wrap {
@@ -289,7 +290,7 @@
         <a class="btn btn-primary" href="#download">Download</a>
         <a class="btn btn-ghost" href="https://github.com/emersio/envarso" rel="noopener">Source on GitHub</a>
       </div>
-      <p class="cta-note">Free and open source, for Windows 10/11 and Linux.</p>
+      <p class="cta-note">Free and open source, for Windows 10/11, macOS and Linux.</p>
       <figure class="frame">
         <img src="screenshots/demo.png" width="1122" height="752" decoding="async" fetchpriority="high"
              alt="Envarso's main window: a list of three projects on the left, and the lumen-api project open on the right with its keys grouped under comments and every value hidden.">
@@ -370,8 +371,8 @@
             downloads from GitHub (the Windows exe and the AppImage) have it. It runs when you click Check for
             updates in Settings, or by itself if you turn that on there.
             It asks GitHub (<code>api.github.com</code>) for the latest version number and sends nothing else,
-            and nothing downloads or installs itself. The Microsoft Store and Flatpak versions make no network
-            requests at all; the Store and Flatpak fetch their updates themselves.</p>
+            and nothing downloads or installs itself. The Microsoft Store, Mac and Flatpak versions make no
+            network requests at all; the Store, Homebrew and Flatpak fetch their updates themselves.</p>
           </div></div>
         </details>
         <details class="row">
@@ -386,7 +387,8 @@
         <details class="row">
           <summary><h3>Copied values clear themselves</h3><span class="say">The clipboard is wiped 30 seconds after you copy a value.</span><span class="mark" aria-hidden="true"></span></summary>
           <div class="more"><div>
-            <p>On Windows, copies also skip clipboard history (Win+V) and the cloud clipboard. Linux has no
+            <p>On Windows, copies also skip clipboard history (Win+V) and the cloud clipboard. On a Mac, they
+            are marked as concealed, so clipboard managers that respect the mark skip them. Linux has no
             equivalent, so a clipboard manager such as Klipper or CopyQ keeps its own copy; clear it after
             copying a secret.</p>
           </div></div>
@@ -396,7 +398,8 @@
           <div class="more"><div>
             <p>The portable downloads keep the file in an <code>Envarso Data</code> folder beside the program, so
             the library travels with it. The Microsoft Store version keeps it in
-            <code>%APPDATA%\com.envarso\</code>, the Flatpak in
+            <code>%APPDATA%\com.envarso\</code>, the Mac version in
+            <code>~/Library/Application Support/com.envarso/</code>, the Flatpak in
             <code>~/.var/app/com.envarso.envarso/data/</code>. Every save writes a temporary file and
             swaps it in, keeping the previous version beside it as a <code>.bak</code>. If the file is ever
             damaged, Envarso offers to restore that previous version.</p>
@@ -494,6 +497,20 @@
           <div class="dl-btns">
             <a class="btn btn-primary" href="https://emersio.github.io/packages/flatpak/envarso.flatpakref" rel="noopener">Flatpak</a>
             <a class="btn btn-ghost" href="https://github.com/emersio/envarso/releases/download/v{{version}}/Envarso_{{version}}_amd64.AppImage" rel="noopener">AppImage</a>
+          </div>
+        </div>
+        <div class="dl-card">
+          <h3>macOS</h3>
+          <p>For Macs with Apple Silicon, on macOS 14 or later. Install it with
+          <a href="https://brew.sh" rel="noopener">Homebrew</a>; <code>brew upgrade</code> then brings new
+          versions. The app isn&rsquo;t notarized by Apple, so Homebrew clears the flag that would make macOS
+          block it.</p>
+          <div class="dl-cmd-wrap">
+            <pre class="dl-cmd"><code id="brew-cmd">brew install --cask emersio/tap/envarso</code></pre>
+            <button class="copy-btn" type="button" data-copy="brew-cmd" aria-label="Copy command" title="Copy" hidden>
+              <svg class="idle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
           </div>
         </div>
       </div>
