@@ -64,8 +64,8 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
   installs the same app from a file, without updates.
 
 A version tag runs `.github/workflows/release.yml`, which builds all four and publishes the exe, the AppImage
-and the Flatpak bundle. It also builds a macOS app, signs it ad hoc and checks that it opens; the app stays on
-the run.
+and the Flatpak bundle. It also builds a macOS app, signs it ad hoc, checks that it opens, and then
+adds it to the same release as `Envarso_x.y.z_macos.zip`.
 
 ## Layout
 
