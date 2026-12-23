@@ -139,6 +139,78 @@ jobs:
           name: macos-unsigned
           path: macos-unsigned.tar.gz
 
+  sign-macos:
+    runs-on: ubuntu-latest
+    needs: [version, build-macos]
+    timeout-minutes: 20
+    env:
+      APP: Envarso
+      CODESIGN_TOOL_VERSION: 0.29.0
+      CODESIGN_TOOL_SHA256: dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002
+      ZIP: Envarso_${{ needs.version.outputs.version }}_macos.zip
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-unsigned
+
+      - name: Install the pinned rcodesign
+        run: |
+          T=apple-codesign-$CODESIGN_TOOL_VERSION-x86_64-unknown-linux-musl.tar.gz
+          curl -fsSLo "$RUNNER_TEMP/$T" "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F$CODESIGN_TOOL_VERSION/$T"
+          echo "$CODESIGN_TOOL_SHA256  $RUNNER_TEMP/$T" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$T" -C "$RUNNER_TEMP"
+          sudo install "$(find "$RUNNER_TEMP" -name rcodesign -type f)" /usr/local/bin/
+
+      - name: Unpack the app
+        run: tar -xzf macos-unsigned.tar.gz
+
+      - name: Sign (ad-hoc)
+        run: rcodesign sign "$APP.app"
+
+      - name: Zip (-y keeps symlinks, which the signature covers)
+        run: zip -qry "$ZIP" "$APP.app"
+
+      - name: Attach the signed app to the run
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-signed
+          path: ${{ env.ZIP }}
+
+  verify-macos:
+    runs-on: macos-latest
+    needs: sign-macos
+    timeout-minutes: 15
+    env:
+      APP: Envarso
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-signed
+
+      - name: Unpack the app
+        run: ditto -x -k ./*_macos.zip .
+
+      - name: Signature is intact and covers every nested bundle
+        run: codesign --verify --deep --strict --verbose=2 "$APP.app"
+
+      - name: Signature is ad-hoc
+        run: codesign -dv "$APP.app" 2>&1 | tee sig.txt && grep -q 'Signature=adhoc' sig.txt
+
+      - name: Links only macOS's own libraries or the bundle's
+        run: |
+          find "$APP.app/Contents" -type f | while read -r f; do
+            file -b "$f" | grep -q Mach-O && otool -L "$f" | tail -n +2
+          done | awk '{print $1}' | sort -u > links.txt || true
+          cat links.txt
+          grep -q '^/usr/lib/libSystem' links.txt
+          grep -vE '^(/usr/lib/|/System/Library/|@rpath/|@executable_path/|@loader_path/)' links.txt > outside.txt || true
+          [ ! -s outside.txt ] || { echo "::error::Links outside macOS and the bundle:"; cat outside.txt; exit 1; }
+
+      - name: Launch smoke test
+        run: |
+          open -a "$PWD/$APP.app" && sleep 10
+          pgrep -f "$APP.app/Contents/MacOS" && pkill -f "$APP.app/Contents/MacOS"
+
   build-linux:
     # The AppImage inherits the build host's glibc, so ubuntu-22.04 sets its floor; when GitHub retires that image, move to the next and accept the newer floor.
     runs-on: ubuntu-22.04
