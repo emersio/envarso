@@ -3,7 +3,7 @@
 A local-first store for your `.env` files — capture, recall masked, hand back by clipboard or export. One
 JSON file on disk; no cloud, no telemetry, no egress except an opt-in update check (off by default).
 
-[Microsoft Store](https://apps.microsoft.com/detail/9NXMD8FFGQV1) · [Flatpak](https://envarso.com/#download)
+[Microsoft Store](https://apps.microsoft.com/detail/9NXMD8FFGQV1) · [Flatpak](https://envarso.com/#download) · [Homebrew](https://envarso.com/#download)
 
 ## Build
 
@@ -62,11 +62,13 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
   [emersio/emersio.github.io](https://github.com/emersio/emersio.github.io), so `flatpak update` and
   software centers pick up each release. `Envarso_x.y.z_x86_64.flatpak` on GitHub Releases
   installs the same app from a file, without updates.
+- **macOS:** `brew install --cask emersio/tap/envarso`, for Apple Silicon Macs on macOS 14 or later. `brew upgrade`
+  installs new versions. The app is signed ad hoc and not notarized; the cask in
+  [emersio/homebrew-tap](https://github.com/emersio/homebrew-tap) clears its quarantine flag so macOS opens it.
 
-A version tag runs `.github/workflows/release.yml`, which builds all four and publishes the exe, the AppImage
-and the Flatpak bundle. It also builds a macOS app, signs it ad hoc, checks that it
-installs and opens, adds it to the same release as `Envarso_x.y.z_macos.zip`, and updates the cask in
-[emersio/homebrew-tap](https://github.com/emersio/homebrew-tap).
+A version tag runs `.github/workflows/release.yml`, which builds all five and publishes the exe, the AppImage
+and the Flatpak bundle. It signs the macOS app ad hoc, checks that it installs and opens, adds it to the same
+release as `Envarso_x.y.z_macos.zip`, and updates the cask.
 
 ## Layout
 
