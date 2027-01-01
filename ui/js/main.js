@@ -86,6 +86,18 @@ document.addEventListener('submit', (e) => {
   FORMS[kind]?.(e.target);
 });
 
+// Tab stays inside an open popover or dialog.
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab' || !(S.popover || S.modal)) return;
+  const box = $(S.popover ? '#popover' : '#modal');
+  const stops = [...box.querySelectorAll('button, input, select, textarea')].filter((el) => !el.disabled);
+  const at = stops.indexOf(document.activeElement);
+  const leaving = e.shiftKey ? at <= 0 : at === stops.length - 1 || !box.contains(document.activeElement);
+  if (!leaving) return;
+  e.preventDefault();
+  stops.at(e.shiftKey ? -1 : 0)?.focus();
+});
+
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (S.popover) {

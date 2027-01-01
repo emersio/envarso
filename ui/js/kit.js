@@ -34,7 +34,7 @@ export const brandMark = (size = 22) => `
 // Dialog frame: header with a title and a close button, then the body.
 // `title` is HTML (escape names before passing them in).
 export const modalShell = ({ cls, label, title = label }, body) => `
-<div class="modal modal-${cls}" role="dialog" aria-label="${label}">
+<div class="modal modal-${cls}" role="dialog" aria-modal="true" aria-label="${label}" tabindex="-1">
   <header class="modal-head">
     <h2>${title}</h2>
     <button class="icon-btn" data-act="close-modal" title="Close">${ICONS.x}</button>

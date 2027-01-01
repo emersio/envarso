@@ -88,7 +88,8 @@ A user action goes around one loop. **Action, then state, then render:**
    - `with_store` reads it.
    - `mutate` changes a copy of the store and saves it with `store::save`. Only then does it replace the live
      store, so a failed save changes nothing.
-5. The handler updates `S` and re-renders.
+5. The handler updates `S` and re-renders. Anything that replaces a focused control goes through `redraw`, which
+   keeps the keyboard focus.
 
 `store::save` works in three steps:
 
