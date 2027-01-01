@@ -80,6 +80,11 @@
   </supports>
 
   <releases>
+    <release version="2.3.1" date="2027-01-01">
+      <description>
+        <p>On the Microsoft Store, Envarso's publisher name is now emersio. The app itself is unchanged.</p>
+      </description>
+    </release>
     <release version="2.3.0" date="2026-12-23">
       <description>
         <p>Envarso now runs on Macs with Apple Silicon, on macOS 14 or later, installed with Homebrew. This is its first Mac version, so please report anything that looks or works wrong.</p>
