@@ -15,15 +15,14 @@
   /* Form-field edges: at least 3:1 against every surface a field sits on. */
   --border-field: #757d90;
   --text: #e8eaf0;
-  --muted: #8b93a7;
-  --faint: #666e83;
+  --muted: #a9b0c1;
+  --faint: #8b93a7;
   --accent: #e5b35a;
   --accent-dim: #b98f48;
   --accent-ink: #221a09;
   --good: #7fd0a7;
   --warn: #db8d54;
   --danger: #e07070;
-  --mask: #6b7388;
   --mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
   --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --radius-sm: 6px;
@@ -116,14 +115,14 @@ input[type="search"], input[type="text"], input[type="password"], input:not([typ
   user-select: text;
 }
 input:focus-visible, .snapshot-select:focus-visible, .import-action:focus-visible,
-#capture-text:focus-visible { border-color: var(--accent-dim); }
+#capture-text:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 input[type="search"], input[type="text"], input[type="password"], input:not([type]) {
   width: 100%;
   border-radius: var(--radius);
   padding: 7px 10px;
   font-size: 13px;
 }
-input::placeholder { color: var(--faint); }
+input::placeholder, #capture-text::placeholder { color: var(--faint); }
 input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 .project-list {
@@ -389,16 +388,14 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 .line-bad {
   color: var(--danger);
-  opacity: 0.8;
   font-size: 12px;
   align-items: center;
 }
-.line-bad:hover, .line-bad.revealed { opacity: 1; }
 
 .line-entry { align-items: center; }
 .line-entry:hover, .line-bad:hover { background: var(--row-hover); }
 .line-entry.revealed, .line-bad.revealed { background: var(--accent-wash); }
-.line-entry.overridden { opacity: 0.55; }
+.line-entry.overridden .key { color: var(--faint); }
 
 .cell-key {
   flex: 0 0 34%;
@@ -453,7 +450,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
   font-size: 12.5px;
 }
 .mask {
-  color: var(--mask);
+  color: var(--faint);
   letter-spacing: 2.5px;
   font-size: 11px;
 }
@@ -687,6 +684,7 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
   cursor: pointer;
 }
 .check input { width: auto; }
+.check input:focus-visible { outline-offset: 2px; }
 
 .field { display: flex; flex-direction: column; gap: 5px; margin-top: 12px; }
 .field label { font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -870,6 +868,9 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
 @keyframes toast-in {
   from { transform: translateY(6px); opacity: 0; }
   to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
 }
 
 /* ----------------------------------------------------------- dropzone */
