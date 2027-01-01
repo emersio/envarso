@@ -5,7 +5,7 @@ import { api } from '../api.js';
 import { esc, timeAgo, fullTime, plural, errText } from '../util.js';
 import { ICONS, brandMark, modalShell, folderField } from '../kit.js';
 import {
-  S, $, run, busy, toast, render, renderPopover, openModal, formError, clearRevealed,
+  S, $, run, busy, toast, redraw, render, renderPopover, openModal, formError, clearRevealed,
   loadView, selectProject, refreshAfterMutation,
 } from '../app.js';
 
@@ -75,7 +75,7 @@ function reuseBadge(line) {
 }
 
 const revealButton = (idx, shown, what) =>
-  `<button class="icon-btn" data-act="${shown ? 'hide' : 'reveal'}" data-idx="${idx}" title="${shown ? `Hide ${what}` : `Reveal ${what} (auto-hides after 30s)`}">${shown ? ICONS.eyeOff : ICONS.eye}</button>`;
+  `<button class="icon-btn" id="reveal-${idx}" data-act="${shown ? 'hide' : 'reveal'}" data-idx="${idx}" title="${shown ? `Hide ${what}` : `Reveal ${what} (auto-hides after 30s)`}">${shown ? ICONS.eyeOff : ICONS.eye}</button>`;
 
 // line type -> view(line, revealed?)
 const LINE_VIEWS = {
@@ -211,7 +211,7 @@ export function popoverView(S) {
     )
     .join('');
   return `
-<div class="popover" style="left:${p.x}px; top:${p.y}px">
+<div class="popover" role="dialog" aria-label="Projects that share ${esc(p.key)}" style="left:${p.x}px; top:${p.y}px">
   <div class="popover-title mono">${esc(p.key)}</div>
   <div class="popover-sub">also lives in</div>
   ${rows}
@@ -252,9 +252,9 @@ function deleteModal(S, m) {
 // so typing focus survives reveal changes such as the auto-hide.
 function renderRowsAndTools() {
   const rows = $('#entry-rows');
-  if (rows) rows.innerHTML = rowsView(S);
+  if (rows) redraw(rows, rowsView(S), { preventScroll: true });
   const slot = $('#hide-all-slot');
-  if (slot) slot.innerHTML = hideAllSlotView(S);
+  if (slot) redraw(slot, hideAllSlotView(S), { preventScroll: true });
 }
 
 // Show a line's value for REVEAL_MS, or hide it (value null). Any timer

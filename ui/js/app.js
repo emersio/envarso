@@ -44,12 +44,63 @@ export function focusNext(sel) {
   focusAfterRender = sel;
 }
 
+// A redraw replaces the focused control, so focus is kept by key: a
+// selector for the control, its place among the matches, and the caret.
+const KEY_ATTRS = ['data-act', 'data-input', 'data-field', 'data-value', 'data-idx', 'data-id', 'name', 'type'];
+
+function focusKey() {
+  const el = document.activeElement;
+  const sel = el.id
+    ? `#${el.id}`
+    : KEY_ATTRS.filter((a) => el.hasAttribute(a)).map((a) => `[${a}=${JSON.stringify(el.getAttribute(a))}]`).join('');
+  if (!sel) return null;
+  return { sel, nth: [...document.querySelectorAll(sel)].indexOf(el), start: el.selectionStart, end: el.selectionEnd };
+}
+
+// Focus the control `key` names. When it is gone or disabled, focus the
+// dialog drawn in `box`, or else the sheet.
+function restoreFocus(key, box, options) {
+  const matches = key ? document.querySelectorAll(key.sel) : [];
+  const el = matches[key?.nth] ?? matches[0];
+  el?.focus(options);
+  if (el && el === document.activeElement) {
+    if (key.start != null) el.setSelectionRange(key.start, key.end);
+    return;
+  }
+  (box.querySelector('[role="dialog"]') ?? $('#sheet')).focus(options);
+}
+
+// Replace a region's contents without losing the focus inside it.
+export function redraw(box, html, options) {
+  const key = box.contains(document.activeElement) ? focusKey() : undefined;
+  box.innerHTML = html;
+  if (key !== undefined) restoreFocus(key, box, options);
+}
+
+// region -> focus key of the control that opened what it shows
+const openers = new Map();
+
+// Draw a dialog or popover region: `first` takes the focus when it
+// opens, and its opener gets the focus back when it closes.
+function redrawLayer(box, html, first) {
+  const active = document.activeElement;
+  const inside = box.contains(active);
+  if (html && !inside && active !== document.body) openers.set(box, focusKey());
+  redraw(box, html);
+  if (html) {
+    if (!box.contains(document.activeElement)) box.querySelector(first)?.focus();
+  } else if (openers.has(box)) {
+    if (inside || active === document.body) restoreFocus(openers.get(box), box);
+    openers.delete(box);
+  }
+}
+
 export function render() {
-  $('#overlay').innerHTML = views.gate(S);
   const unlocked = S.status?.state === 'unlocked';
   $('#app').classList.toggle('gated', !unlocked);
-  $('#rail').innerHTML = unlocked ? views.rail(S) : '';
-  $('#sheet').innerHTML = unlocked ? views.sheet(S) : '';
+  redraw($('#overlay'), views.gate(S));
+  redraw($('#rail'), unlocked ? views.rail(S) : '');
+  redraw($('#sheet'), unlocked ? views.sheet(S) : '');
   renderModal();
   renderPopover();
   $('#overlay [autofocus]')?.focus();
@@ -57,9 +108,10 @@ export function render() {
 
 export function renderModal() {
   const modal = S.modal && MODALS[S.modal.kind];
-  $('#modal').innerHTML = modal
+  const html = modal
     ? `<div class="modal-scrim" data-act="close-modal"></div>${modal.view(S, S.modal)}`
     : '';
+  redrawLayer($('#modal'), html, '.modal');
   if (focusAfterRender) {
     const el = $(focusAfterRender);
     el?.focus();
@@ -69,7 +121,7 @@ export function renderModal() {
 }
 
 export function renderPopover() {
-  $('#popover').innerHTML = views.popover(S);
+  redrawLayer($('#popover'), views.popover(S), '.popover-row');
 }
 
 export function openModal(m, focusSel = null) {
@@ -119,6 +171,7 @@ export function busy(kind, fn) {
   return run(async (...args) => {
     const m = S.modal;
     if (m?.kind !== kind || m.busy) return;
+    const key = focusKey();
     m.busy = true;
     renderModal();
     try {
@@ -126,7 +179,9 @@ export function busy(kind, fn) {
     } finally {
       if (S.modal === m) {
         m.busy = false;
+        const moved = focusAfterRender;
         renderModal();
+        if (!moved) restoreFocus(key, $('#modal'));
       }
     }
   });

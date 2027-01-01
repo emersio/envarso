@@ -296,6 +296,8 @@ input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
     var(--bg);
 }
 
+.sheet:focus-visible { outline-offset: -2px; }
+
 .sheet-head {
   position: sticky;
   top: 0;
