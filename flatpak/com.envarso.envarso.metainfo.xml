@@ -80,6 +80,11 @@
   </supports>
 
   <releases>
+    <release version="2.3.2" date="2027-01-01">
+      <description>
+        <p>Fixes the Flatpak closing as soon as it starts, which affected every version since 2.2.1. Your library is unchanged.</p>
+      </description>
+    </release>
     <release version="2.3.1" date="2027-01-01">
       <description>
         <p>On the Microsoft Store, Envarso's publisher name is now emersio. The app itself is unchanged.</p>

@@ -1,4 +1,5 @@
 {
+  "identifier": "com.envarso.envarso",
   "app": {
     "enableGTKAppId": true
   },
