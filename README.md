@@ -16,7 +16,12 @@ development with C++" workload, Node.js 22.22.2+ or 24.15+, WebView2. **Linux:**
 npm ci
 npm run dev      # tauri dev
 npm run build    # Windows: envarso.exe · Linux: the AppImage · macOS: Envarso.app and a .dmg
-npm test         # the webview's tests
+```
+
+### Checks
+
+```
+npm test                       # the webview's tests
 cargo fmt --check --manifest-path src-tauri/Cargo.toml
 cd src-tauri && cargo test     # includes every IPC command end to end
 node tools/check-contract.mjs  # the webview and the core agree on commands, arguments and events
@@ -26,6 +31,8 @@ node tools/check-notices.mjs   # every library in the lockfiles is credited
 The third-party notices in `THIRD_PARTY_NOTICES.txt` are regenerated with `node tools/notices.mjs`, which
 needs [cargo-about](https://github.com/EmbarkStudios/cargo-about), when `src-tauri/Cargo.lock` or `package-lock.json` changes;
 `node tools/check-notices.mjs` fails on a library it neither credits nor lists as not built.
+
+### Packages
 
 After a Windows build, `tools/package-msix.ps1` packages the MSIX for the Microsoft Store. The Flatpak is built
 with flatpak-builder from `flatpak/`; [flatpak/README.md](flatpak/README.md) covers building, running and linting
