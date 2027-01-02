@@ -57,6 +57,13 @@ jobs:
         with:
           name: envarso-linux-x64
 
+      - name: Install the system libraries an AppImage leaves out
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libegl1 libgl1 libgles2 libgbm1 libwayland-client0 libx11-xcb1 \
+            libfontconfig1 libharfbuzz0b libfribidi0
+
       - name: Open the app
         env:
           APPIMAGE_EXTRACT_AND_RUN: 1
