@@ -1,0 +1,49 @@
+name: appimage
+
+on:
+  pull_request:
+    paths:
+      - flatpak/*.metainfo.xml
+      - .github/workflows/appimage.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-appimage:
+    # The AppImage inherits the build host's glibc, so ubuntu-22.04 sets its floor; when GitHub retires that image, move to the next and accept the newer floor.
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev librsvg2-dev libssl-dev xdg-utils
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install tauri CLI
+        run: npm ci
+
+      - name: Build the AppImage
+        run: npm run build
+
+      - name: Attach the AppImage to the run
+        uses: actions/upload-artifact@v7
+        with:
+          name: envarso-linux-x64
+          path: src-tauri/target/release/bundle/appimage/*.AppImage
