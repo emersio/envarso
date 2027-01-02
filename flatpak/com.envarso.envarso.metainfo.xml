@@ -80,6 +80,18 @@
   </supports>
 
   <releases>
+    <release version="2.3.3" date="2027-01-02">
+      <description>
+        <p>Makes Envarso easier to read and to use from the keyboard:</p>
+        <ul>
+          <li>Muted text, placeholders and hidden values have stronger contrast.</li>
+          <li>Text fields, dropdowns and checkboxes show a clear focus ring.</li>
+          <li>Dialogs take the keyboard focus, keep Tab inside, and give the focus back when they close.</li>
+          <li>Revealing or hiding a value no longer loses your place.</li>
+          <li>Notices appear without sliding in when your system asks for reduced motion.</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.3.2" date="2027-01-01">
       <description>
         <p>Fixes the Flatpak closing as soon as it starts, which affected every version since 2.2.1. Your library is unchanged.</p>

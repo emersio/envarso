@@ -1,6 +1,6 @@
 {
   "name": "envarso",
-  "version": "2.3.2",
+  "version": "2.3.3",
   "license": "MIT",
   "private": true,
   "description": "Envarso — a local-first library for your environment values.",
