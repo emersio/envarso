@@ -74,9 +74,9 @@ lists, plus `icon.png`. The MSIX tiles live separately in `Assets/`.
   [emersio/homebrew-tap](https://github.com/emersio/homebrew-tap) clears its quarantine flag so macOS opens it.
 
 The pull request that raises the version builds all five: `windows.yml` the exe and the Store package, `appimage.yml`
-the AppImage, `flatpak.yml` the Flatpak, and `macos.yml` the macOS app, which it signs ad hoc, installs and opens. A
-version tag then runs `.github/workflows/publish.yml`, which publishes the exe, the AppImage and the Flatpak bundle
-built from the same code, adds the macOS app as `Envarso_x.y.z_macos.zip`, and updates the cask.
+the AppImage, `flatpak.yml` the Flatpak, and `macos.yml` the macOS app, which it signs ad hoc. Each also opens what it
+built. A version tag then runs `.github/workflows/publish.yml`, which publishes the exe, the AppImage and the Flatpak
+bundle built from the same code, adds the macOS app as `Envarso_x.y.z_macos.zip`, and updates the cask.
 
 ## Layout
 

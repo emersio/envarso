@@ -17,34 +17,40 @@ jobs:
     timeout-minutes: 5
     outputs:
       full: ${{ steps.decide.outputs.full }}
+      macos: ${{ steps.decide.outputs.macos }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
-      - name: Decide whether to run the full suite
+      - name: Decide which tests to run
         id: decide
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           version() { git show "$1:package.json" | sed -n 's/^  "version": *"\([^"]*\)".*/\1/p'; }
           full=true
-          if [ "$AUTHOR" = terminalis ] && [ "$(version HEAD^1)" = "$(version HEAD)" ]; then
-            full=false
+          macos=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$(version HEAD^1)" = "$(version HEAD)" ]; then
+            macos=false
+            if [ "$AUTHOR" = terminalis ]; then
+              full=false
+            fi
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
+          echo "macos=$macos" >> "$GITHUB_OUTPUT"
 
   check:
-    needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
-    runs-on: ubuntu-22.04
-    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: npm
+      - run: npm ci
 
       - name: Check IPC contract
         run: node tools/check-contract.mjs
@@ -52,15 +58,25 @@ jobs:
       - name: Check third-party notices
         run: node tools/check-notices.mjs
 
+      - name: Check formatting
+        run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
+
+      - run: npm test
+
+  test-linux:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
       - name: Install system packages
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev build-essential curl wget file \
             libxdo-dev librsvg2-dev libssl-dev xdg-utils
-
-      - name: Check formatting
-        run: cargo fmt --check --manifest-path src-tauri/Cargo.toml
 
       - name: Run tests
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml
@@ -76,15 +92,13 @@ jobs:
       - name: Run tests
         run: cargo test --locked --manifest-path src-tauri/Cargo.toml
 
-  page:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+  test-macos:
+    needs: scope
+    if: ${{ !cancelled() && needs.scope.outputs.macos != 'false' }}
+    runs-on: blacksmith-6vcpu-macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm test
+      - name: Run tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
