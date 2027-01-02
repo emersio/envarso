@@ -17,28 +17,22 @@ jobs:
     timeout-minutes: 5
     outputs:
       full: ${{ steps.decide.outputs.full }}
-      macos: ${{ steps.decide.outputs.macos }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 2
 
-      - name: Decide which tests to run
+      - name: Decide whether to run the full suite
         id: decide
         env:
           AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           version() { git show "$1:package.json" | sed -n 's/^  "version": *"\([^"]*\)".*/\1/p'; }
           full=true
-          macos=true
-          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ "$(version HEAD^1)" = "$(version HEAD)" ]; then
-            macos=false
-            if [ "$AUTHOR" = terminalis ]; then
-              full=false
-            fi
+          if [ "$AUTHOR" = terminalis ] && [ "$(version HEAD^1)" = "$(version HEAD)" ]; then
+            full=false
           fi
           echo "full=$full" >> "$GITHUB_OUTPUT"
-          echo "macos=$macos" >> "$GITHUB_OUTPUT"
 
   check:
     runs-on: ubuntu-latest
@@ -94,7 +88,7 @@ jobs:
 
   test-macos:
     needs: scope
-    if: ${{ !cancelled() && needs.scope.outputs.macos != 'false' }}
+    if: ${{ !cancelled() && needs.scope.outputs.full != 'false' }}
     runs-on: blacksmith-6vcpu-macos-latest
     timeout-minutes: 45
     steps:
