@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  flatpak:
+  build-flatpak:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     container:
@@ -75,6 +75,18 @@ jobs:
 
       - name: Lint the build
         run: flatpak-builder-lint --exceptions --user-exceptions flatpak/lint-exceptions.json repo repo
+
+  verify-flatpak:
+    runs-on: ubuntu-latest
+    needs: build-flatpak
+    timeout-minutes: 15
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:gnome-51
+      options: --privileged
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: envarso-flatpak-x86_64
 
       - name: Install the bundle and open the app
         run: |
